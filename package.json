@@ -1,0 +1,17 @@
+{
+  "name": "feria-andina",
+  "private": true,
+  "workspaces": [
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "test:web": "npm test -w web",
+    "test:api": "npm test -w api"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
