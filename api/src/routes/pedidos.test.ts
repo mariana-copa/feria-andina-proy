@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { app } from '../app.js';
 import { firmarToken } from '../services/auth.service.js';
@@ -8,9 +8,11 @@ const cooperativaId = '550e8400-e29b-41d4-a716-446655440000';
 const compradorId = '550e8400-e29b-41d4-a716-446655440001';
 const coopUsuario = '550e8400-e29b-41d4-a716-446655440002';
 const productoId = '550e8400-e29b-41d4-a716-446655440010';
+const productoInexistenteId = '550e8400-e29b-41d4-a716-446655440011';
+const pedidoInicialId = '00000000-0000-4000-8000-000000000001';
 const compradorToken = firmarToken({ usuarioId: compradorId, rol: 'comprador', cooperativaId: null });
 const coopToken = firmarToken({ usuarioId: coopUsuario, rol: 'cooperativa', cooperativaId });
-afterEach(() => reiniciarPedidos());
+beforeEach(() => reiniciarPedidos());
 
 describe('rutas HTTP de pedidos', () => {
   it('protege rutas y valida roles y datos', async () => {
@@ -39,5 +41,78 @@ describe('rutas HTTP de pedidos', () => {
     const otraCoop = firmarToken({ usuarioId: coopUsuario, rol: 'cooperativa', cooperativaId: '550e8400-e29b-41d4-a716-446655440099' });
     expect((await request(app).get(`/api/pedidos/${id}`).set('Authorization', `Bearer ${otraCoop}`)).status).toBe(403);
     expect((await request(app).patch(`/api/pedidos/${id}/estado`).set('Authorization', `Bearer ${coopToken}`).send({ estado: 'entregado' })).status).toBe(409);
+  });
+
+  it('POST /api/pedidos devuelve 201 y deja en cero el stock exacto', async () => {
+    configurarProductosPedidos([{ id: productoId, cooperativaId, nombre: 'Papa', precio: 2, stock: 2, activo: true }]);
+
+    const creado = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 2 }] });
+    const intentoAdicional = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }] });
+
+    expect(creado.status).toBe(201);
+    expect(intentoAdicional.status).toBe(409);
+    expect(intentoAdicional.body.error).toContain('Disponible: 0');
+  });
+
+  it('POST /api/pedidos devuelve 400 para una solicitud inválida sin descontar stock', async () => {
+    configurarProductosPedidos([{ id: productoId, cooperativaId, nombre: 'Papa', precio: 2, stock: 2, activo: true }]);
+
+    const invalido = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 0 }] });
+    const valido = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 2 }] });
+    const intentoAdicional = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }] });
+
+    expect(invalido.status).toBe(400);
+    expect(valido.status).toBe(201);
+    expect(intentoAdicional.status).toBe(409);
+    expect(intentoAdicional.body.error).toContain('Disponible: 0');
+  });
+
+  it('POST /api/pedidos devuelve 409 con stock cero y no crea un pedido', async () => {
+    configurarProductosPedidos([{ id: productoId, cooperativaId, nombre: 'Papa', precio: 2, stock: 0, activo: true }]);
+
+    const sinStock = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }] });
+    const pedidoInexistente = await request(app).get(`/api/pedidos/${pedidoInicialId}`).set('Authorization', `Bearer ${compradorToken}`);
+    const reintento = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }] });
+
+    expect(sinStock.status).toBe(409);
+    expect(sinStock.body.error).toContain('Disponible: 0');
+    expect(pedidoInexistente.status).toBe(404);
+    expect(reintento.status).toBe(409);
+    expect(reintento.body.error).toContain('Disponible: 0');
+  });
+
+  it('POST /api/pedidos conserva el stock si uno de los productos no existe', async () => {
+    configurarProductosPedidos([{ id: productoId, cooperativaId, nombre: 'Papa', precio: 2, stock: 2, activo: true }]);
+
+    const parcial = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }, { productoId: productoInexistenteId, cantidad: 1 }] });
+    const pedidoInexistente = await request(app).get(`/api/pedidos/${pedidoInicialId}`).set('Authorization', `Bearer ${compradorToken}`);
+    const valido = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 2 }] });
+    const intentoAdicional = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }] });
+
+    expect(parcial.status).toBe(404);
+    expect(pedidoInexistente.status).toBe(404);
+    expect(valido.status).toBe(201);
+    expect(intentoAdicional.status).toBe(409);
+    expect(intentoAdicional.body.error).toContain('Disponible: 0');
+  });
+
+  it('PATCH de cancelación devuelve 409 al repetir y no repone stock dos veces', async () => {
+    configurarProductosPedidos([{ id: productoId, cooperativaId, nombre: 'Papa', precio: 2, stock: 2, activo: true }]);
+    const creado = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 2 }] });
+    const id = creado.body.id as string;
+
+    const primeraCancelacion = await request(app).patch(`/api/pedidos/${id}/estado`).set('Authorization', `Bearer ${coopToken}`).send({ estado: 'cancelado' });
+    const segundaCancelacion = await request(app).patch(`/api/pedidos/${id}/estado`).set('Authorization', `Bearer ${coopToken}`).send({ estado: 'cancelado' });
+    const pedidoActualizado = await request(app).get(`/api/pedidos/${id}`).set('Authorization', `Bearer ${compradorToken}`);
+    const compraStockRestaurado = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 2 }] });
+    const compraStockExtra = await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 1 }] });
+
+    expect(creado.status).toBe(201);
+    expect(primeraCancelacion.status).toBe(200);
+    expect(segundaCancelacion.status).toBe(409);
+    expect(pedidoActualizado.body.estado).toBe('cancelado');
+    expect(compraStockRestaurado.status).toBe(201);
+    expect(compraStockExtra.status).toBe(409);
+    expect(compraStockExtra.body.error).toContain('Disponible: 0');
   });
 });
