@@ -11,3 +11,8 @@ node_modules/
 # Archivos del sistema
 Thumbs.db
 .vscode/
+
+
+# Reportes de cobertura de tests
+coverage/
+*.lcov
