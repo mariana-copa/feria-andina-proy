@@ -5,6 +5,7 @@ export interface Producto {
   descripcion: string | null;
   precio: number;
   stock: number;
+  imagenUrl: string | null;
 }
 
 export type EstadoCatalogo = "idle" | "loading" | "succeeded" | "failed";
