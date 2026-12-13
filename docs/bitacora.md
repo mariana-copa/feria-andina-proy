@@ -16,7 +16,25 @@
 
 - **Cómo lo verificamos:** Revisión crítica línea por línea de `docs/api-pedidos.md`, cruzando cada tabla y regla de negocio contra los contratos de entrada/salida y los códigos de error por capa.
 
+## 2026-12-12 · Endpoint GET /api/productos 
+- Quién: Mariana Soledad Copa
+- Herramienta: Codex
+- Prompt: implementar `GET /api/productos` con arquitectura en 4 capas (`routes`, `validations`, `controllers`, `services`), consultas SQL parametrizadas con paginación (`LIMIT 20 OFFSET ($2 - 1) * 20`), filtrado por `cooperativaId` y `activo = true`, conversión de `numeric(12,2)` a `number` y suite de tests con Vitest y Supertest.
+- Qué propuso la IA: Generó el endpoint completo separado en `productosRoutes.ts`, `productosValidation.ts`, `productosController.ts` y `productosService.ts`, junto con `app.ts`, `index.ts`, `pool.ts` y la suite de pruebas `productos.test.ts` cubriendo validación de query params (400), paginación y conversión numérica de precios.
+- Decisión: 🟡 ajustado
+- Por qué: La arquitectura en 4 capas, el SQL parametrizado y la conversión explícita de `numeric(12,2)` a `number` cumplieron con `AGENTS.md` y `docs/api-pedidos.md`, pero fue necesario revisar los comentarios por función, actualizar `AGENTS.md` y ampliar los casos borde en los tests.
+- Cómo lo verificamos: Ejecución de `npx tsc --noEmit -p api/tsconfig.json` sin errores de tipos, corrida de tests con `npm test -w api` (Vitest + Supertest) sumando casos borde (`pagina=0`, `cooperativaId` faltante, conversión de `precio` a `number` y lista vacía).
 
+---
+
+## 2026-12-13 · Catálogo y TarjetaProducto en React + Redux Toolkit (Paso 2)
+- Quién: Mariana Soledad Copa
+- Herramienta: Copilot / Cursor / Antigravity *(dejá solo la que usaste en este paso)*
+- Prompt: implementar la feature `catalogo` en `/web` con `store.ts` y `hooks.ts` tipados, `catalogoSlice.ts` (`createAsyncThunk` consumiendo `GET /api/productos`), componentes `Catalogo.tsx` y `TarjetaProducto.tsx` con CSS Modules, JSDoc breve en componentes de UI y pruebas con Testing Library.
+- Qué propuso la IA: Creó la infraestructura de Redux (`store.ts`, `hooks.ts`, `vite-env.d.ts`), el slice asíncrono (`catalogoSlice.ts`), los componentes `Catalogo.tsx` y `TarjetaProducto.tsx` con sus `.module.css` y una suite inicial de 3 tests en `TarjetaProducto.test.tsx`.
+- Decisión: 🟡 ajustado
+- Por qué: Al agregar un test de caso borde con `stock: -1` y ejecutar `npm test -w web`, Vitest falló mostrando en consola que el componente seguía renderizando el precio y `"Stock disponible: -1"` porque validaba la falta de stock con igualdad estricta (`producto.stock === 0`). Además, se incorporó en `AGENTS.md` la regla de reservar JSDoc breve (`/** ... */` con `@example`) para componentes reutilizables de UI.
+- Cómo lo verificamos: Ajusté la condición en `TarjetaProducto.tsx` a `producto.stock <= 0`, amplié `TarjetaProducto.test.tsx` con los casos borde (`stock: 1`, `stock: -1`), verifiqué tipos con `npx tsc --noEmit -p web/tsconfig.json` y comprobé con `npm test -w web`.
 
 
 
