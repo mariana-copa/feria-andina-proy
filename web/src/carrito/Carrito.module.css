@@ -1,0 +1,11 @@
+.carrito { margin: 2.5rem auto; padding: 1.25rem; max-width: 72rem; border-top: 3px solid #34566b; background: #e9e4d8; color: #292820; }
+.carrito h2 { font: 600 1.7rem Georgia, serif; }
+.linea { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #b8b09f; }
+.linea h3, .linea p { margin: .2rem 0; }
+.linea label { display: grid; gap: .3rem; }
+.linea input { width: 5rem; padding: .5rem; }
+.total { display: flex; justify-content: space-between; font-size: 1.2rem; }
+.carrito button { min-height: 2.8rem; padding: .5rem 1rem; border: 0; background: #9b3d2f; color: white; font: inherit; cursor: pointer; }
+.carrito button:disabled { background: #716c60; cursor: not-allowed; }
+.carrito button:focus-visible, .linea input:focus-visible { outline: 3px solid #34566b; outline-offset: 2px; }
+@media (max-width: 36rem) { .linea { grid-template-columns: 1fr auto; } .linea > div { grid-column: 1 / -1; } }

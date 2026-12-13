@@ -2,8 +2,7 @@ import { Provider } from "react-redux";
 import { Catalogo } from "./catalogo/Catalogo";
 import { Login } from "./autenticacion/Login";
 import { store } from "./store/store";
-
-const cooperativaIdInicial = "550e8400-e29b-41d4-a716-446655440000";
+import { Carrito } from "./carrito/Carrito";
 
 // Compone la autenticación y el catálogo bajo el store global.
 export function App() {
@@ -11,7 +10,8 @@ export function App() {
     <Provider store={store}>
       <main>
         <Login />
-        <Catalogo cooperativaId={cooperativaIdInicial} />
+        <Catalogo />
+        <Carrito />
       </main>
     </Provider>
   );
