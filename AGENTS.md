@@ -20,7 +20,9 @@ Ejecutar siempre desde la raíz usando la bandera -w:
 - Commits con Conventional Commits (feat:, fix:, docs:, test:, chore:).
 - Variables y funciones en camelCase: `precioTotal`, `crearPedido`.
 - Comentarios en español y concisos: usar un comentario breve de una sola línea (`// ...`) encima de cada función, hook o thunk exportado/principal, y reservar JSDoc breve (`/** ... */` con `@example`) únicamente para componentes reutilizables de UI en `/web`; evitar bloques largos o comentarios obvios línea por línea.
-
+- Mensajes para el usuario en español, claros y amigables:
+    - No usar términos técnicos en inglés, usar "contraseña" en vez de "password"
+    - Decir qué pasó y qué tiene que hacer el usuario. Ej: "La contraseña es incorrecta, intentá de nuevo"
 ## No hacer
 - No ejecutar npm install dentro de /web o /api por separado (usar -w desde la raíz).
 - No agregar dependencias nuevas sin avisar.
