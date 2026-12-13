@@ -25,7 +25,7 @@ describe('POST /api/auth/login', () => {
   it('rechaza credenciales incorrectas', async () => {
     const respuesta = await request(app).post('/api/auth/login').send({ email: 'comprador@feria.test', password: 'incorrecta' });
     expect(respuesta.status).toBe(401);
-    expect(respuesta.body).toEqual({ error: 'Credenciales inválidas' });
+    expect(respuesta.body).toEqual({ error: 'El correo o la contraseña son incorrectos' });
   });
   it('autentica una cooperativa y devuelve su cooperativaId', async () => {
     const respuesta = await request(app)
@@ -60,6 +60,6 @@ describe('POST /api/auth/login', () => {
       .send({ email: 'inexistente@feria.test', password: 'compra123' });
 
     expect(respuesta.status).toBe(401);
-    expect(respuesta.body).toEqual({ error: 'Credenciales inválidas' });
+    expect(respuesta.body).toEqual({ error: 'El correo o la contraseña son incorrectos' });
   });
 });

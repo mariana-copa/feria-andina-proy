@@ -31,7 +31,7 @@ describe("Login", () => {
   it("valida que los campos no estén vacíos", () => {
     renderLogin();
     fireEvent.click(screen.getByRole("button", { name: "Ingresar" }));
-    expect(screen.getByRole("alert").textContent).toContain("Completá el correo electrónico");
+    expect(screen.getByRole("alert").textContent).toContain("Ingresá tu correo y contraseña para continuar.");
   });
 
   it("inicia sesión y muestra el usuario autenticado", async () => {
