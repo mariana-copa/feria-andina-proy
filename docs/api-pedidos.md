@@ -273,7 +273,7 @@ Reglas de negocio — servicio
 - Comprueba que exista la cooperativa indicada. Si no existe, responde 404 Not Found.
 - Comprueba que exista cada producto. Si alguno no existe, responde 404 Not Found.
 - Comprueba que todos los productos estén activos y pertenezcan a la cooperativa indicada. Si algún producto está inactivo o pertenece a otra cooperativa, responde 422 Unprocessable Entity.
-- Comprueba que haya stock suficiente para cada producto. Si no alcanza, responde 422 Unprocessable Entity, con el mensaje contractual que identifica el producto, el stock disponible y la cantidad solicitada.
+- Comprueba que haya stock suficiente para cada producto. Si no alcanza, responde 409 Conflict, con el mensaje contractual que identifica el producto, el stock disponible y la cantidad solicitada.
 - La creación del pedido y sus detalles, el cálculo y guardado del total y el descuento de stock forman una única operación atómica. Si falla un ítem, no se crea el pedido ni sus detalles y no se descuenta stock.
 - Si la operación termina correctamente, responde 201 Created.
 
