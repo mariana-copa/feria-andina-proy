@@ -1,0 +1,10 @@
+.tarjeta {
+  border: 1px solid #d8d2c4;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: #fffdf8;
+}
+
+.tarjeta h3 {
+  margin-top: 0;
+}
