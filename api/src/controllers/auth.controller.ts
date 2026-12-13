@@ -7,7 +7,7 @@ export function login(req: Request, res: Response, next: NextFunction): void {
   if (datos === undefined) { res.status(400).json({ error: 'Datos de login inválidos' }); return; }
   try {
     const resultado = iniciarSesion(datos.email, datos.password);
-    if (resultado === null) { res.status(401).json({ error: 'Credenciales inválidas' }); return; }
+    if (resultado === null) { res.status(401).json({ error: 'El correo o la contraseña son incorrectos' }); return; }
     res.status(200).json(resultado);
   } catch (error: unknown) { next(error); }
 }
