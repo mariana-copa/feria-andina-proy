@@ -6,7 +6,7 @@ export function TarjetaProducto({ producto }: { producto: Producto }) {
   return (
     <article className={estilos.tarjeta}>
       <h3>{producto.nombre}</h3>
-      {producto.stock === 0 ? (
+      {producto.stock <= 0 ? (
         <p>Sin stock</p>
       ) : (
         <>
