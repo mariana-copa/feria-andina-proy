@@ -19,8 +19,7 @@ Ejecutar siempre desde la raíz usando la bandera -w:
 - Nombres del dominio en español: producto, pedido, cooperativa.
 - Commits con Conventional Commits (feat:, fix:, docs:, test:, chore:).
 - Variables y funciones en camelCase: `precioTotal`, `crearPedido`.
-- Incluir exactamente un comentario breve de una sola línea (`// ...`) encima de cada función exportada o principal explicando su propósito en español; evitar bloques largos o comentarios obvios línea por línea.
-
+- Comentarios en español y concisos: usar un comentario breve de una sola línea (`// ...`) encima de cada función, hook o thunk exportado/principal, y reservar JSDoc breve (`/** ... */` con `@example`) únicamente para componentes reutilizables de UI en `/web`; evitar bloques largos o comentarios obvios línea por línea.
 
 ## No hacer
 - No ejecutar npm install dentro de /web o /api por separado (usar -w desde la raíz).
