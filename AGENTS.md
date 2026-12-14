@@ -23,6 +23,8 @@ Ejecutar siempre desde la raíz usando la bandera -w:
 - Mensajes para el usuario en español, claros y amigables:
     - No usar términos técnicos en inglés, usar "contraseña" en vez de "password"
     - Decir qué pasó y qué tiene que hacer el usuario. Ej: "La contraseña es incorrecta, intentá de nuevo"
+- Tests coubicados: el test va al lado del archivo que prueba. Ej: `Login.tsx` y `Login.test.tsx` en la misma carpeta `web/src/autenticacion/`
+
 ## No hacer
 - No ejecutar npm install dentro de /web o /api por separado (usar -w desde la raíz).
 - No agregar dependencias nuevas sin avisar.
