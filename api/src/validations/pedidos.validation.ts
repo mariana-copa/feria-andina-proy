@@ -5,8 +5,19 @@ const errorBody = 'El pedido debe contener al menos un producto activo de la coo
 
 export interface CrearPedidoInput { cooperativaId: string; detalles: Array<{ productoId: string; cantidad: number }> }
 export interface CambiarEstadoInput { id: string; estado: 'preparado' | 'entregado' | 'cancelado' }
+type EstadoPedidoQuery = 'recibido' | 'preparado' | 'entregado' | 'cancelado';
+export interface ListarPedidosQuery { estado?: EstadoPedidoQuery }
 
-declare global { namespace Express { interface Request { crearPedidoInput?: CrearPedidoInput; pedidoId?: string; cambiarEstadoInput?: CambiarEstadoInput } } }
+declare global { namespace Express { interface Request { crearPedidoInput?: CrearPedidoInput; pedidoId?: string; cambiarEstadoInput?: CambiarEstadoInput; listarPedidosQuery?: ListarPedidosQuery } } }
+
+// Valida el filtro opcional por estado.
+export function validarListarPedidos(req: Request, res: Response, next: NextFunction): void {
+  const estado = req.query.estado;
+  if (estado === undefined) { req.listarPedidosQuery = {}; next(); return; }
+  if (typeof estado !== 'string' || !['recibido', 'preparado', 'entregado', 'cancelado'].includes(estado)) { res.status(400).json({ error: 'El estado es inválido' }); return; }
+  req.listarPedidosQuery = { estado: estado as EstadoPedidoQuery };
+  next();
+}
 
 // Valida la estructura del pedido antes de ejecutar reglas de negocio.
 export function validarCrearPedido(req: Request, res: Response, next: NextFunction): void {

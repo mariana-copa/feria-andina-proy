@@ -3,6 +3,7 @@ interface ProductoMemoria { id: string; cooperativaId: string; nombre: string; p
 interface DetallePedido { productoId: string; cantidad: number; precioUnitario: number }
 interface Pedido { id: string; compradorId: string; cooperativaId: string; estado: EstadoPedido; total: number; creadoEn: string; actualizadoEn: string; detalles: DetallePedido[] }
 export class ErrorPedido extends Error { constructor(public readonly codigo: number, mensaje: string) { super(mensaje); } }
+type FiltroEstadoPedido = EstadoPedido | undefined;
 
 const cooperativaInicial = '550e8400-e29b-41d4-a716-446655440000';
 let cooperativas = new Set<string>([cooperativaInicial]);
@@ -44,6 +45,15 @@ export function obtenerPedido(id: string, usuarioId: string, cooperativaId: stri
   const pedido = buscarPedido(id);
   if (pedido.compradorId !== usuarioId && pedido.cooperativaId !== cooperativaId) throw new ErrorPedido(403, 'No tiene permisos para acceder a este recurso');
   return { ...pedido, detalles: [...pedido.detalles] };
+}
+
+// Lista los pedidos visibles para la identidad autenticada, del más reciente al más antiguo.
+export function listarPedidos(rol: 'comprador' | 'cooperativa', usuarioId: string, cooperativaId: string | null, estado?: FiltroEstadoPedido): Pedido[] {
+  return pedidos
+    .filter((pedido) => (rol === 'cooperativa' ? pedido.cooperativaId === cooperativaId : pedido.compradorId === usuarioId))
+    .filter((pedido) => estado === undefined || pedido.estado === estado)
+    .sort((primero, segundo) => segundo.creadoEn.localeCompare(primero.creadoEn))
+    .map((pedido) => ({ ...pedido, detalles: [...pedido.detalles] }));
 }
 
 function esTransicionPermitida(estadoActual: EstadoPedido, estadoSiguiente: 'preparado' | 'entregado' | 'cancelado'): boolean {
