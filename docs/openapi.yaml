@@ -1,0 +1,410 @@
+openapi: 3.0.3
+info:
+  title: Feria Andina API
+  version: 1.0.0
+  description: API REST de catálogo de productos y gestión de pedidos.
+servers:
+  - url: /api
+paths:
+  /productos:
+    get:
+      tags:
+        - Productos
+      summary: Lista los productos activos de una cooperativa
+      operationId: obtenerProductos
+      parameters:
+        - name: cooperativaId
+          in: query
+          required: true
+          description: UUID de la cooperativa.
+          schema:
+            type: string
+            format: uuid
+            pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        - name: pagina
+          in: query
+          required: false
+          description: Número de página. La primera página es 1.
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+      responses:
+        "200":
+          description: Productos activos encontrados.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Producto"
+        "400":
+          description: cooperativaId o pagina no cumplen las validaciones.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                cooperativaId:
+                  value:
+                    error: cooperativaId es obligatorio y debe tener formato UUID válido
+                pagina:
+                  value:
+                    error: pagina debe ser un entero positivo
+  /pedidos:
+    post:
+      tags:
+        - Pedidos
+      summary: Crea y confirma un pedido
+      operationId: crearPedido
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrearPedido"
+      responses:
+        "201":
+          description: Pedido creado en estado recibido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoCreado"
+        "400":
+          description: Cuerpo o datos inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El pedido debe contener al menos un producto activo de la cooperativa, con cantidad mayor a cero y sin duplicados
+        "401":
+          $ref: "#/components/responses/NoAutenticado"
+        "403":
+          $ref: "#/components/responses/Prohibido"
+        "404":
+          description: La cooperativa o algún producto no existe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                cooperativa:
+                  value:
+                    error: La cooperativa no existe
+                producto:
+                  value:
+                    error: El producto 550e8400-e29b-41d4-a716-446655440010 no existe
+        "409":
+          description: No hay stock suficiente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Stock insuficiente para producto Papa. Disponible: 1, solicitado: 2"
+        "422":
+          description: Algún producto está inactivo o pertenece a otra cooperativa.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El producto está inactivo o pertenece a otra cooperativa
+  /pedidos/{id}:
+    get:
+      tags:
+        - Pedidos
+      summary: Consulta un pedido con sus detalles
+      operationId: obtenerPedido
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PedidoId"
+      responses:
+        "200":
+          description: Pedido encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+        "400":
+          description: El id no tiene formato UUID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El id del pedido debe tener formato UUID
+        "401":
+          $ref: "#/components/responses/NoAutenticado"
+        "403":
+          $ref: "#/components/responses/Prohibido"
+        "404":
+          description: El pedido no existe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El pedido no existe
+  /pedidos/{id}/estado:
+    patch:
+      tags:
+        - Pedidos
+      summary: Cambia el estado de un pedido
+      operationId: cambiarEstadoPedido
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PedidoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambiarEstadoPedido"
+      responses:
+        "200":
+          description: Estado actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoActualizado"
+        "400":
+          description: El id o el cuerpo no son válidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                id:
+                  value:
+                    error: El id del pedido debe tener formato UUID
+                estado:
+                  value:
+                    error: El estado es inválido
+        "401":
+          $ref: "#/components/responses/NoAutenticado"
+        "403":
+          $ref: "#/components/responses/Prohibido"
+        "404":
+          description: El pedido no existe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El pedido no existe
+        "409":
+          description: La transición no está permitida desde el estado actual.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El estado actual no permite la transición solicitada
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PedidoId:
+      name: id
+      in: path
+      required: true
+      description: UUID del pedido.
+      schema:
+        type: string
+        format: uuid
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+  responses:
+    NoAutenticado:
+      description: Usuario no autenticado, token inválido o expirado.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: No autenticado
+    Prohibido:
+      description: El usuario autenticado no tiene permisos para el recurso o la operación.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: No tiene permisos para acceder a este recurso
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+    Producto:
+      type: object
+      required:
+        - id
+        - cooperativaId
+        - nombre
+        - descripcion
+        - precio
+        - stock
+      properties:
+        id:
+          type: string
+          format: uuid
+        cooperativaId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+        precio:
+          type: number
+          format: double
+        stock:
+          type: integer
+          minimum: 0
+    CrearPedido:
+      type: object
+      required:
+        - cooperativaId
+        - detalles
+      properties:
+        cooperativaId:
+          type: string
+          format: uuid
+        detalles:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/DetallePedidoInput"
+    DetallePedidoInput:
+      type: object
+      required:
+        - productoId
+        - cantidad
+      properties:
+        productoId:
+          type: string
+          format: uuid
+        cantidad:
+          type: integer
+          minimum: 1
+    PedidoCreado:
+      type: object
+      required:
+        - id
+        - estado
+        - total
+        - creadoEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum:
+            - recibido
+        total:
+          type: number
+          format: double
+        creadoEn:
+          type: string
+          format: date-time
+    Pedido:
+      type: object
+      required:
+        - id
+        - compradorId
+        - cooperativaId
+        - estado
+        - total
+        - creadoEn
+        - actualizadoEn
+        - detalles
+      properties:
+        id:
+          type: string
+          format: uuid
+        compradorId:
+          type: string
+          format: uuid
+        cooperativaId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum:
+            - recibido
+            - preparado
+            - entregado
+            - cancelado
+        total:
+          type: number
+          format: double
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+        detalles:
+          type: array
+          items:
+            $ref: "#/components/schemas/DetallePedido"
+    DetallePedido:
+      type: object
+      required:
+        - productoId
+        - cantidad
+        - precioUnitario
+      properties:
+        productoId:
+          type: string
+          format: uuid
+        cantidad:
+          type: integer
+          minimum: 1
+        precioUnitario:
+          type: number
+          format: double
+    CambiarEstadoPedido:
+      type: object
+      required:
+        - estado
+      properties:
+        estado:
+          type: string
+          enum:
+            - preparado
+            - entregado
+            - cancelado
+    PedidoActualizado:
+      type: object
+      required:
+        - id
+        - estado
+        - actualizadoEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum:
+            - preparado
+            - entregado
+            - cancelado
+        actualizadoEn:
+          type: string
+          format: date-time
