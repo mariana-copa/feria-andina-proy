@@ -33,18 +33,22 @@ export function crearPedido(compradorId: string, cooperativaId: string, detalles
   return { ...pedido, detalles: [...pedido.detalles] };
 }
 
-// Obtiene un pedido y verifica el acceso del comprador o de la cooperativa destinataria.
-export function obtenerPedido(id: string, usuarioId: string, cooperativaId: string | null): Pedido {
+function buscarPedido(id: string): Pedido {
   const pedido = pedidos.find((elemento) => elemento.id === id);
   if (pedido === undefined) throw new ErrorPedido(404, 'El pedido no existe');
+  return pedido;
+}
+
+// Obtiene un pedido y verifica el acceso del comprador o de la cooperativa destinataria.
+export function obtenerPedido(id: string, usuarioId: string, cooperativaId: string | null): Pedido {
+  const pedido = buscarPedido(id);
   if (pedido.compradorId !== usuarioId && pedido.cooperativaId !== cooperativaId) throw new ErrorPedido(403, 'No tiene permisos para acceder a este recurso');
   return { ...pedido, detalles: [...pedido.detalles] };
 }
 
 // Cambia el estado del pedido y repone el stock si se cancela.
 export function cambiarEstadoPedido(id: string, cooperativaId: string | null, estado: 'preparado' | 'entregado' | 'cancelado'): Pick<Pedido, 'id' | 'estado' | 'actualizadoEn'> {
-  const pedido = pedidos.find((elemento) => elemento.id === id);
-  if (pedido === undefined) throw new ErrorPedido(404, 'El pedido no existe');
+  const pedido = buscarPedido(id);
   if (pedido.cooperativaId !== cooperativaId) throw new ErrorPedido(403, 'No tiene permisos para acceder a este recurso');
   const permitido = (pedido.estado === 'recibido' && (estado === 'preparado' || estado === 'cancelado')) || (pedido.estado === 'preparado' && (estado === 'entregado' || estado === 'cancelado'));
   if (!permitido) throw new ErrorPedido(409, 'El estado actual no permite la transición solicitada');

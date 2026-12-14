@@ -48,4 +48,21 @@ describe('servicio de pedidos en memoria', () => {
     expect(crearPedido(compradorId, cooperativaId, [{ productoId: p1, cantidad: 2 }]).detalles[0]?.cantidad).toBe(2);
     expect(() => crearPedido(compradorId, cooperativaId, [{ productoId: p1, cantidad: 1 }])).toThrow('Disponible: 0, solicitado: 1');
   });
+
+  it('devuelve el mismo error si el pedido no existe al consultar o cambiar estado', () => {
+    const capturarError = (accion: () => unknown): unknown => {
+      try {
+        accion();
+      } catch (error: unknown) {
+        return error;
+      }
+      return undefined;
+    };
+
+    const errorConsulta = capturarError(() => obtenerPedido(pedidoInicialId, compradorId, null));
+    const errorCambioEstado = capturarError(() => cambiarEstadoPedido(pedidoInicialId, cooperativaId, 'cancelado'));
+
+    expect(errorConsulta).toMatchObject({ codigo: 404, message: 'El pedido no existe' });
+    expect(errorCambioEstado).toEqual(errorConsulta);
+  });
 });
