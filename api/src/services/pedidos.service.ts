@@ -11,6 +11,31 @@ let productos: ProductoMemoria[] = [];
 let pedidos: Pedido[] = [];
 let secuencia = 1;
 
+// Carga los productos y pedidos de ejemplo para el arranque del servidor.
+export function cargarPedidosSemilla(): void {
+  const creadoEn = new Date().toISOString();
+  productos = [
+    { id: '550e8400-e29b-41d4-a716-446655440010', cooperativaId: cooperativaInicial, nombre: 'Papas andinas', precio: 3200, stock: 12, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440011', cooperativaId: cooperativaInicial, nombre: 'Quinua de la Quebrada', precio: 4500, stock: 3, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440012', cooperativaId: cooperativaInicial, nombre: 'Maíz andino', precio: 2800, stock: 8, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440013', cooperativaId: cooperativaInicial, nombre: 'Aguayo tejido en telar', precio: 28000, stock: 4, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440014', cooperativaId: cooperativaInicial, nombre: 'Chal de lana de llama', precio: 19500, stock: 2, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440015', cooperativaId: cooperativaInicial, nombre: 'Pieza textil artesanal', precio: 12500, stock: 5, activo: true },
+  ];
+  const compradorId = '550e8400-e29b-41d4-a716-446655440001';
+  const cooperativaId = cooperativaInicial;
+  const ejemplos: Array<{ id: string; estado: EstadoPedido; productoId: string; cantidad: number; precioUnitario: number }> = [
+    { id: '00000000-0000-4000-8000-000000000101', estado: 'recibido', productoId: '550e8400-e29b-41d4-a716-446655440010', cantidad: 1, precioUnitario: 3200 },
+    { id: '00000000-0000-4000-8000-000000000102', estado: 'preparado', productoId: '550e8400-e29b-41d4-a716-446655440014', cantidad: 1, precioUnitario: 19500 },
+    { id: '00000000-0000-4000-8000-000000000103', estado: 'entregado', productoId: '550e8400-e29b-41d4-a716-446655440015', cantidad: 1, precioUnitario: 12500 },
+  ];
+  pedidos = ejemplos.map(({ id, estado, productoId, cantidad, precioUnitario }) => ({
+    id, compradorId, cooperativaId, estado, total: cantidad * precioUnitario, creadoEn, actualizadoEn: creadoEn,
+    detalles: [{ productoId, cantidad, precioUnitario }],
+  }));
+  secuencia = 1;
+}
+
 // Restablece el estado del módulo para aislar pruebas.
 export function reiniciarPedidos(): void { cooperativas = new Set([cooperativaInicial]); productos = []; pedidos = []; secuencia = 1; }
 // Permite preparar productos de memoria en pruebas y escenarios locales.
