@@ -34,7 +34,7 @@ Los workspaces declarados en el `package.json` raíz se llaman `web` y `api`.
 
 ## Requisitos previos
 
-- Node.js y npm instalados. Los `package.json` del proyecto no declaran un campo `engines`, por lo que no fijan una versión mínima o exacta de Node.js/npm.
+- node >= 22.0.0 y npm >= 10.0.0   instalados.
 - Una instancia de PostgreSQL para las operaciones de la API que acceden a la base de datos.
 
 ## Instalación paso a paso
@@ -107,4 +107,4 @@ npm test -w web
 - [`docs/api-pedidos.md`](docs/api-pedidos.md): contrato y referencia de la API de pedidos.
 - [`docs/bitacora.md`](docs/bitacora.md) y [`docs/bitacora-m2.md`](docs/bitacora-m2.md), [`docs/bitacora-m3.md`](docs/bitacora-m3.md), [`docs/bitacora-m4.md`](docs/bitacora-m4.md): bitácoras del proyecto.
 - [`docs/cheatsheet.md`](docs/cheatsheet.md): hoja de referencia.
-- [`docs/impacto.md`](docs/impacto.md): documentación de impacto.
+- [`docs/impacto.md`](docs/impacto.md): documentación de impacto de uso de la IA.
