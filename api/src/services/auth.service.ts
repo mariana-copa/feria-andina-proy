@@ -8,6 +8,14 @@ export interface ResultadoLogin { token: string; usuario: UsuarioPublico }
 
 const cooperativaIdSemilla = '550e8400-e29b-41d4-a716-446655440000';
 const hash = (password: string): string => createHash('sha256').update(password).digest('hex');
+function obtenerAuthSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (secret === undefined || secret.trim() === '') {
+    throw new Error('AUTH_SECRET debe estar configurado para firmar y verificar tokens');
+  }
+  return secret;
+}
+
 const usuarios: UsuarioAlmacen[] = [
   { id: '550e8400-e29b-41d4-a716-446655440001', usuarioId: '550e8400-e29b-41d4-a716-446655440001', email: 'comprador@feria.test', rol: 'comprador', cooperativaId: null, passwordHash: hash('compra123') },
   { id: '550e8400-e29b-41d4-a716-446655440002', usuarioId: '550e8400-e29b-41d4-a716-446655440002', email: 'cooperativa@feria.test', rol: 'cooperativa', cooperativaId: cooperativaIdSemilla, passwordHash: hash('cooperativa123') },
@@ -16,17 +24,18 @@ const usuarios: UsuarioAlmacen[] = [
 // Firma el contenido de identidad como token compacto.
 export function firmarToken(identidad: Identidad): string {
   const payload = Buffer.from(JSON.stringify(identidad)).toString('base64url');
-  const signature = createHmac('sha256', process.env.AUTH_SECRET ?? 'dev-secret').update(payload).digest('base64url');
+  const signature = createHmac('sha256', obtenerAuthSecret()).update(payload).digest('base64url');
   return `${payload}.${signature}`;
 }
 
 // Verifica la firma y la estructura de un token de autenticación.
 export function verificarToken(token: string): Identidad | null {
+  const secret = obtenerAuthSecret();
   const partes = token.split('.');
   const payload = partes[0];
   const firma = partes[1];
   if (partes.length !== 2 || payload === undefined || firma === undefined) return null;
-  const firmaEsperada = createHmac('sha256', process.env.AUTH_SECRET ?? 'dev-secret').update(payload).digest();
+  const firmaEsperada = createHmac('sha256', secret).update(payload).digest();
   let firmaRecibida: Buffer;
   try { firmaRecibida = Buffer.from(firma, 'base64url'); } catch { return null; }
   if (firmaRecibida.length !== firmaEsperada.length || !timingSafeEqual(firmaRecibida, firmaEsperada)) return null;

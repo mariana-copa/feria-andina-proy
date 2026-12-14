@@ -4,6 +4,8 @@ import { app } from '../app.js';
 import { firmarToken } from '../services/auth.service.js';
 import { configurarProductosPedidos, reiniciarPedidos } from '../services/pedidos.service.js';
 
+process.env.AUTH_SECRET = 'test-auth-secret-for-api-tests';
+
 const cooperativaId = '550e8400-e29b-41d4-a716-446655440000';
 const compradorId = '550e8400-e29b-41d4-a716-446655440001';
 const coopUsuario = '550e8400-e29b-41d4-a716-446655440002';

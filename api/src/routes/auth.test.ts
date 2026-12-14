@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { app } from '../app.js';
 
+process.env.AUTH_SECRET = 'test-auth-secret-for-api-tests';
+
 describe('POST /api/auth/login', () => {
   it('autentica un usuario y no expone el hash', async () => {
     const respuesta = await request(app).post('/api/auth/login').send({ email: 'comprador@feria.test', password: 'compra123' });

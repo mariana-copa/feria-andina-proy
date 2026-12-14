@@ -4,6 +4,8 @@ import request from 'supertest';
 import { autenticar, autorizarRol } from './auth.middleware.js';
 import { firmarToken } from '../services/auth.service.js';
 
+process.env.AUTH_SECRET = 'test-auth-secret-for-api-tests';
+
 const appTest = express();
 appTest.get('/privado', autenticar, (_req, res) => res.status(200).json({ ok: true }));
 appTest.get('/cooperativa', autenticar, autorizarRol('cooperativa'), (_req, res) => res.status(200).json({ ok: true }));
