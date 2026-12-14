@@ -3,12 +3,38 @@ interface ProductoMemoria { id: string; cooperativaId: string; nombre: string; p
 interface DetallePedido { productoId: string; cantidad: number; precioUnitario: number }
 interface Pedido { id: string; compradorId: string; cooperativaId: string; estado: EstadoPedido; total: number; creadoEn: string; actualizadoEn: string; detalles: DetallePedido[] }
 export class ErrorPedido extends Error { constructor(public readonly codigo: number, mensaje: string) { super(mensaje); } }
+type FiltroEstadoPedido = EstadoPedido | undefined;
 
 const cooperativaInicial = '550e8400-e29b-41d4-a716-446655440000';
 let cooperativas = new Set<string>([cooperativaInicial]);
 let productos: ProductoMemoria[] = [];
 let pedidos: Pedido[] = [];
 let secuencia = 1;
+
+// Carga los productos y pedidos de ejemplo para el arranque del servidor.
+export function cargarPedidosSemilla(): void {
+  const creadoEn = new Date().toISOString();
+  productos = [
+    { id: '550e8400-e29b-41d4-a716-446655440010', cooperativaId: cooperativaInicial, nombre: 'Papas andinas', precio: 3200, stock: 12, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440011', cooperativaId: cooperativaInicial, nombre: 'Quinua de la Quebrada', precio: 4500, stock: 3, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440012', cooperativaId: cooperativaInicial, nombre: 'Maíz andino', precio: 2800, stock: 8, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440013', cooperativaId: cooperativaInicial, nombre: 'Aguayo tejido en telar', precio: 28000, stock: 4, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440014', cooperativaId: cooperativaInicial, nombre: 'Chal de lana de llama', precio: 19500, stock: 2, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440015', cooperativaId: cooperativaInicial, nombre: 'Pieza textil artesanal', precio: 12500, stock: 5, activo: true },
+  ];
+  const compradorId = '550e8400-e29b-41d4-a716-446655440001';
+  const cooperativaId = cooperativaInicial;
+  const ejemplos: Array<{ id: string; estado: EstadoPedido; productoId: string; cantidad: number; precioUnitario: number }> = [
+    { id: '00000000-0000-4000-8000-000000000101', estado: 'recibido', productoId: '550e8400-e29b-41d4-a716-446655440010', cantidad: 1, precioUnitario: 3200 },
+    { id: '00000000-0000-4000-8000-000000000102', estado: 'preparado', productoId: '550e8400-e29b-41d4-a716-446655440014', cantidad: 1, precioUnitario: 19500 },
+    { id: '00000000-0000-4000-8000-000000000103', estado: 'entregado', productoId: '550e8400-e29b-41d4-a716-446655440015', cantidad: 1, precioUnitario: 12500 },
+  ];
+  pedidos = ejemplos.map(({ id, estado, productoId, cantidad, precioUnitario }) => ({
+    id, compradorId, cooperativaId, estado, total: cantidad * precioUnitario, creadoEn, actualizadoEn: creadoEn,
+    detalles: [{ productoId, cantidad, precioUnitario }],
+  }));
+  secuencia = 1;
+}
 
 // Restablece el estado del módulo para aislar pruebas.
 export function reiniciarPedidos(): void { cooperativas = new Set([cooperativaInicial]); productos = []; pedidos = []; secuencia = 1; }
@@ -44,6 +70,15 @@ export function obtenerPedido(id: string, usuarioId: string, cooperativaId: stri
   const pedido = buscarPedido(id);
   if (pedido.compradorId !== usuarioId && pedido.cooperativaId !== cooperativaId) throw new ErrorPedido(403, 'No tiene permisos para acceder a este recurso');
   return { ...pedido, detalles: [...pedido.detalles] };
+}
+
+// Lista los pedidos visibles para la identidad autenticada, del más reciente al más antiguo.
+export function listarPedidos(rol: 'comprador' | 'cooperativa', usuarioId: string, cooperativaId: string | null, estado?: FiltroEstadoPedido): Pedido[] {
+  return pedidos
+    .filter((pedido) => (rol === 'cooperativa' ? pedido.cooperativaId === cooperativaId : pedido.compradorId === usuarioId))
+    .filter((pedido) => estado === undefined || pedido.estado === estado)
+    .sort((primero, segundo) => segundo.creadoEn.localeCompare(primero.creadoEn))
+    .map((pedido) => ({ ...pedido, detalles: [...pedido.detalles] }));
 }
 
 function esTransicionPermitida(estadoActual: EstadoPedido, estadoSiguiente: 'preparado' | 'entregado' | 'cancelado'): boolean {

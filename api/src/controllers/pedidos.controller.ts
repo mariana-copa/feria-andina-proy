@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ErrorPedido, cambiarEstadoPedido, crearPedido, obtenerPedido } from '../services/pedidos.service.js';
+import { ErrorPedido, cambiarEstadoPedido, crearPedido, listarPedidos, obtenerPedido } from '../services/pedidos.service.js';
 
 function responderError(error: unknown, res: Response, next: NextFunction): void {
   if (error instanceof ErrorPedido) { res.status(error.codigo).json({ error: error.message }); return; }
@@ -20,6 +20,14 @@ export function obtenerPedidoController(req: Request, res: Response, next: NextF
   const id = req.pedidoId; const identidad = req.usuario;
   if (id === undefined || identidad === undefined) { res.status(400).json({ error: 'Solicitud inválida' }); return; }
   try { res.status(200).json(obtenerPedido(id, identidad.usuarioId, identidad.cooperativaId)); }
+  catch (error: unknown) { responderError(error, res, next); }
+}
+
+// Devuelve los pedidos que corresponden al rol y la identidad autenticados.
+export function listarPedidosController(req: Request, res: Response, next: NextFunction): void {
+  const identidad = req.usuario;
+  if (identidad === undefined) { res.status(401).json({ error: 'No autenticado' }); return; }
+  try { res.status(200).json(listarPedidos(identidad.rol, identidad.usuarioId, identidad.cooperativaId, req.listarPedidosQuery?.estado)); }
   catch (error: unknown) { responderError(error, res, next); }
 }
 

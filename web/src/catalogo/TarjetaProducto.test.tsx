@@ -6,7 +6,7 @@ import { TarjetaProducto } from "./TarjetaProducto";
 import type { Producto } from "./types";
 import { store } from "../store/store";
 
-const productoBase: Producto = { id: "producto-1", cooperativaId: "coop-1", nombre: "Papas andinas", descripcion: null, precio: 1250, stock: 8, imagenUrl: "/imagenes/papa-collareja.jpeg" };
+const productoBase: Producto = { id: "550e8400-e29b-41d4-a716-446655440010", cooperativaId: "550e8400-e29b-41d4-a716-446655440000", nombre: "Papas andinas", descripcion: null, precio: 1250, stock: 8, imagenUrl: "/imagenes/papa-collareja.jpeg" };
 function renderTarjeta(producto: Producto) { return render(<Provider store={store}><TarjetaProducto producto={producto} /></Provider>); }
 
 describe("TarjetaProducto", () => {

@@ -13,7 +13,7 @@ export function Catalogo() {
   const [orden, setOrden] = useState("nombre");
 
   useEffect(() => {
-    void dispatch(cargarProductos(COOPERATIVAS_SEMILLA[0]?.id ?? "coop-1"));
+    void dispatch(cargarProductos(COOPERATIVAS_SEMILLA[0]?.id ?? "550e8400-e29b-41d4-a716-446655440000"));
   }, [dispatch]);
 
   const productosVisibles = useMemo(() => {
