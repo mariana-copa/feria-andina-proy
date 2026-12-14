@@ -52,6 +52,40 @@ paths:
                   value:
                     error: pagina debe ser un entero positivo
   /pedidos:
+    get:
+      tags:
+        - Pedidos
+      summary: Lista los pedidos del usuario autenticado
+      operationId: listarPedidos
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          description: Filtra los pedidos por estado.
+          schema:
+            type: string
+            enum: [recibido, preparado, entregado, cancelado]
+      responses:
+        "200":
+          description: Pedidos visibles, ordenados por fecha de creación descendente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pedido"
+        "400":
+          description: Estado inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El estado es inválido
+        "401":
+          $ref: "#/components/responses/NoAutenticado"
     post:
       tags:
         - Pedidos
