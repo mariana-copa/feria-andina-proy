@@ -1,11 +1,17 @@
 {
   "name": "feria-andina",
+  "version": "1.1.0",
   "private": true,
   "workspaces": [
     "web",
     "api"
   ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
   "scripts": {
+    "check": "npx tsc --noEmit -p api/tsconfig.json && npx tsc --noEmit -p web/tsconfig.json && npm test",
     "test": "npm test --workspaces --if-present",
     "test:web": "npm test -w web",
     "test:api": "npm test -w api"
