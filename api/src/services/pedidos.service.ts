@@ -46,12 +46,15 @@ export function obtenerPedido(id: string, usuarioId: string, cooperativaId: stri
   return { ...pedido, detalles: [...pedido.detalles] };
 }
 
+function esTransicionPermitida(estadoActual: EstadoPedido, estadoSiguiente: 'preparado' | 'entregado' | 'cancelado'): boolean {
+  return (estadoActual === 'recibido' && (estadoSiguiente === 'preparado' || estadoSiguiente === 'cancelado')) || (estadoActual === 'preparado' && (estadoSiguiente === 'entregado' || estadoSiguiente === 'cancelado'));
+}
+
 // Cambia el estado del pedido y repone el stock si se cancela.
 export function cambiarEstadoPedido(id: string, cooperativaId: string | null, estado: 'preparado' | 'entregado' | 'cancelado'): Pick<Pedido, 'id' | 'estado' | 'actualizadoEn'> {
   const pedido = buscarPedido(id);
   if (pedido.cooperativaId !== cooperativaId) throw new ErrorPedido(403, 'No tiene permisos para acceder a este recurso');
-  const permitido = (pedido.estado === 'recibido' && (estado === 'preparado' || estado === 'cancelado')) || (pedido.estado === 'preparado' && (estado === 'entregado' || estado === 'cancelado'));
-  if (!permitido) throw new ErrorPedido(409, 'El estado actual no permite la transición solicitada');
+  if (!esTransicionPermitida(pedido.estado, estado)) throw new ErrorPedido(409, 'El estado actual no permite la transición solicitada');
   if (estado === 'cancelado') {
     const incrementos = pedido.detalles.map((linea) => ({ producto: productos.find((elemento) => elemento.id === linea.productoId), cantidad: linea.cantidad }));
     if (incrementos.some((linea) => linea.producto === undefined)) throw new ErrorPedido(404, 'El producto del pedido no existe');
