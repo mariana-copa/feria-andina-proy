@@ -92,6 +92,19 @@ Todos los endpoints requieren un usuario autenticado.
 - 401 Unauthorized: usuario no autenticado o token inválido/expirado.
   { "error": "No autenticado" }
 
+0. Listar pedidos
+Método y ruta: GET /api/pedidos
+
+Quién puede llamarlo: usuario autenticado con rol comprador o cooperativa. El comprador recibe únicamente sus pedidos; la cooperativa recibe únicamente los pedidos dirigidos a su perfil.
+
+Query opcional: `estado`, que admite `recibido`, `preparado`, `entregado` o `cancelado`.
+
+Respuesta 200 OK: arreglo de pedidos, ordenados por `creado_en` descendente. Puede ser `[]` cuando no hay resultados. Los pedidos tienen la misma estructura que GET /api/pedidos/:id.
+
+Errores esperados:
+- 400 Bad Request: el estado no pertenece a los valores permitidos.
+- 401 Unauthorized: usuario no autenticado o token inválido/expirado.
+
 1. Crear y confirmar un pedido
 Método y ruta: POST /api/pedidos
 
@@ -210,9 +223,9 @@ Los tests se ubican junto al archivo que cubren y usan Vitest. Las pruebas del s
 
 routes/pedidos.ts — rutas
 
-Registra únicamente los tres endpoints del contrato: POST /api/pedidos, GET /api/pedidos/:id y PATCH /api/pedidos/:id/estado.
+Registra los endpoints del contrato: POST /api/pedidos, GET /api/pedidos, GET /api/pedidos/:id y PATCH /api/pedidos/:id/estado.
 Conecta cada ruta con la validación y el controlador correspondientes.
-Requiere autenticación para los tres endpoints y aplica el rol general permitido: comprador para crear; comprador o cooperativa para consultar; cooperativa para cambiar el estado.
+Requiere autenticación para todos los endpoints y aplica el rol general permitido: comprador para crear; comprador o cooperativa para listar y consultar; cooperativa para cambiar el estado.
 No implementa reglas de negocio, acceso a datos ni lógica de transacciones. La autorización sobre un pedido específico —que sea del comprador o de la cooperativa destinataria— debe verificarse usando la identidad autenticada y el pedido.
 
 validations/pedidos.validation.ts — validaciones
