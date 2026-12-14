@@ -1,0 +1,35 @@
+.marco { --papel: #f2efe7; --carbon: #292820; --cochinilla: #9b3d2f; --anil: #34566b; --hoja: #426447; --alerta: #8c3028; max-width: 76rem; margin: 0 auto; padding: 1.5rem; color: var(--carbon); background: var(--papel); font-family: Arial, Helvetica, sans-serif; }
+.encabezado { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; padding: 1rem 0 1.5rem; }
+.encabezado h1 { margin: 0; font: 600 clamp(2rem, 5vw, 3.5rem)/1.05 Georgia, 'Times New Roman', serif; }
+.origen { margin: 0 0 .6rem; color: var(--anil); }
+.bajada { max-width: 18rem; line-height: 1.5; }
+.controles { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; padding: 1rem 0 1.4rem; border-top: 1px solid #b8b09f; }
+.controles label { font-weight: 600; }
+.controles select { min-height: 2.7rem; min-width: 13rem; padding: .4rem .6rem; color: var(--carbon); background: #fffdf8; border: 1px solid #716c60; font: inherit; }
+.controles select:focus-visible, .acciones button:focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; }
+.lista { display: grid; gap: 1rem; }
+.pedido { padding: 1.1rem; background: #fffdf8; border-left: 4px solid var(--cochinilla); }
+.cabeceraPedido { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.cabeceraPedido h2 { margin: 0 0 .3rem; font: 600 1.35rem/1.2 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }
+.cabeceraPedido time { color: #514e43; font-size: .9rem; }
+.estado, .final { display: inline-block; padding: .35rem .65rem; font-weight: 600; }
+.recibido { color: #292820; background: #e9d8a6; }
+.preparado { color: #292820; background: #c9d7b9; }
+.entregado { color: #fff; background: var(--hoja); }
+.cancelado { color: #fff; background: var(--alerta); }
+.detalles { margin: 1rem 0; padding: 0; list-style: none; }
+.detalles li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #ddd6c8; line-height: 1.4; }
+.detalles li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; margin: 0; padding: .7rem 0; font-size: 1.05rem; }
+.total strong { font-variant-numeric: tabular-nums; }
+.acciones { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .7rem; }
+.acciones button { min-height: 2.7rem; padding: .55rem .85rem; color: #fffdf8; background: var(--cochinilla); border: 0; font: 600 1rem Arial, Helvetica, sans-serif; cursor: pointer; }
+.acciones button:hover:not(:disabled) { background: #762e24; }
+.acciones button:disabled { opacity: .65; cursor: wait; }
+.acciones .cancelar { color: var(--alerta); background: transparent; border: 1px solid var(--alerta); }
+.acciones .cancelar:hover:not(:disabled) { color: #fff; background: var(--alerta); }
+.final { color: var(--carbon); background: #e8e1d3; }
+.aviso { padding: 1.2rem 0; }
+.error { padding: .8rem; color: #fff; background: var(--alerta); }
+@media (max-width: 36rem) { .marco { padding: 1rem; } .encabezado { display: block; } .bajada { margin-bottom: 0; } .controles { display: grid; } .cabeceraPedido { display: grid; } .detalles li { display: grid; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
