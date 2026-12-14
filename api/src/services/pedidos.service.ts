@@ -1,5 +1,5 @@
 export type EstadoPedido = 'recibido' | 'preparado' | 'entregado' | 'cancelado';
-interface ProductoMemoria { id: string; cooperativaId: string; nombre: string; precio: number; stock: number; activo: boolean }
+export interface ProductoMemoria { id: string; cooperativaId: string; nombre: string; descripcion: string | null; precio: number; stock: number; imagenUrl: string | null; activo: boolean }
 interface DetallePedido { productoId: string; cantidad: number; precioUnitario: number }
 interface Pedido { id: string; compradorId: string; cooperativaId: string; estado: EstadoPedido; total: number; creadoEn: string; actualizadoEn: string; detalles: DetallePedido[] }
 export class ErrorPedido extends Error { constructor(public readonly codigo: number, mensaje: string) { super(mensaje); } }
@@ -15,12 +15,12 @@ let secuencia = 1;
 export function cargarPedidosSemilla(): void {
   const creadoEn = new Date().toISOString();
   productos = [
-    { id: '550e8400-e29b-41d4-a716-446655440010', cooperativaId: cooperativaInicial, nombre: 'Papas andinas', precio: 3200, stock: 12, activo: true },
-    { id: '550e8400-e29b-41d4-a716-446655440011', cooperativaId: cooperativaInicial, nombre: 'Quinua de la Quebrada', precio: 4500, stock: 3, activo: true },
-    { id: '550e8400-e29b-41d4-a716-446655440012', cooperativaId: cooperativaInicial, nombre: 'Maíz andino', precio: 2800, stock: 8, activo: true },
-    { id: '550e8400-e29b-41d4-a716-446655440013', cooperativaId: cooperativaInicial, nombre: 'Aguayo tejido en telar', precio: 28000, stock: 4, activo: true },
-    { id: '550e8400-e29b-41d4-a716-446655440014', cooperativaId: cooperativaInicial, nombre: 'Chal de lana de llama', precio: 19500, stock: 2, activo: true },
-    { id: '550e8400-e29b-41d4-a716-446655440015', cooperativaId: cooperativaInicial, nombre: 'Pieza textil artesanal', precio: 12500, stock: 5, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440010', cooperativaId: cooperativaInicial, nombre: 'Papas andinas', descripcion: null, precio: 3200, stock: 12, imagenUrl: null, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440011', cooperativaId: cooperativaInicial, nombre: 'Quinua de la Quebrada', descripcion: null, precio: 4500, stock: 3, imagenUrl: null, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440012', cooperativaId: cooperativaInicial, nombre: 'Maíz andino', descripcion: null, precio: 2800, stock: 8, imagenUrl: null, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440013', cooperativaId: cooperativaInicial, nombre: 'Aguayo tejido en telar', descripcion: null, precio: 28000, stock: 4, imagenUrl: null, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440014', cooperativaId: cooperativaInicial, nombre: 'Chal de lana de llama', descripcion: null, precio: 19500, stock: 2, imagenUrl: null, activo: true },
+    { id: '550e8400-e29b-41d4-a716-446655440015', cooperativaId: cooperativaInicial, nombre: 'Pieza textil artesanal', descripcion: null, precio: 12500, stock: 5, imagenUrl: null, activo: true },
   ];
   const compradorId = '550e8400-e29b-41d4-a716-446655440001';
   const cooperativaId = cooperativaInicial;
@@ -39,7 +39,23 @@ export function cargarPedidosSemilla(): void {
 // Restablece el estado del módulo para aislar pruebas.
 export function reiniciarPedidos(): void { cooperativas = new Set([cooperativaInicial]); productos = []; pedidos = []; secuencia = 1; }
 // Permite preparar productos de memoria en pruebas y escenarios locales.
-export function configurarProductosPedidos(elementos: ProductoMemoria[]): void { productos = elementos.map((elemento) => ({ ...elemento })); }
+export function configurarProductosPedidos(elementos: Array<Omit<ProductoMemoria, 'descripcion' | 'imagenUrl'> & Partial<Pick<ProductoMemoria, 'descripcion' | 'imagenUrl'>>>): void { productos = elementos.map((elemento) => ({ descripcion: null, imagenUrl: null, ...elemento })); }
+
+// Devuelve productos de catálogo para compartir la misma fuente con el ABM.
+export function obtenerProductosMemoria(cooperativaId?: string, incluirInactivos = false): ProductoMemoria[] {
+  return productos.filter((producto) => (cooperativaId === undefined || producto.cooperativaId === cooperativaId) && (incluirInactivos || producto.activo)).map((producto) => ({ ...producto }));
+}
+
+// Agrega un producto nuevo a la colección consumida también por pedidos.
+export function agregarProductoMemoria(producto: ProductoMemoria): ProductoMemoria { productos.push(producto); return { ...producto }; }
+
+// Actualiza campos permitidos de un producto existente en la colección compartida.
+export function actualizarProductoMemoria(id: string, cambios: Partial<Omit<ProductoMemoria, 'id' | 'cooperativaId'>>): ProductoMemoria | undefined {
+  const producto = productos.find((elemento) => elemento.id === id);
+  if (producto === undefined) return undefined;
+  Object.assign(producto, cambios);
+  return { ...producto };
+}
 
 // Crea el pedido y descuenta stock solo cuando todos los ítems son válidos.
 export function crearPedido(compradorId: string, cooperativaId: string, detalles: Array<{ productoId: string; cantidad: number }>): Pedido {

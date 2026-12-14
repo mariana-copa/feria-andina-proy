@@ -87,6 +87,16 @@ La clave primaria es compuesta por (`pedido_id`, `producto_id`), de modo que un 
 
 ## Contrato de endpoints 
 
+### ABM de productos para cooperativas
+
+Los tres endpoints requieren `autenticar` y el rol `cooperativa`. El `cooperativaId` siempre se toma del token. Los productos se mantienen en la colección en memoria compartida con pedidos.
+
+- `GET /api/productos/mios`: devuelve todos los productos propios, activos e inactivos (`200`).
+- `POST /api/productos`: recibe `{ "nombre": "Papa", "descripcion": null, "precio": 100, "stock": 5, "imagenUrl": null }`. `nombre` no puede estar vacío; `precio` debe ser finito y mayor que cero; `stock` entero no negativo; descripción e imagen son opcionales y aceptan `null`. Crea el producto activo con UUID y responde `201`.
+- `PATCH /api/productos/:id`: requiere UUID y al menos un campo válido entre `nombre`, `descripcion`, `precio`, `stock`, `imagenUrl` y `activo`; responde `200` con el producto actualizado. Errores: `400` por UUID o cuerpo inválido, `401` por autenticación, `403` si no hay cooperativa asociada o el producto pertenece a otra, `404` si no existe.
+
+La baja lógica se realiza con `{ "activo": false }`; el producto y el historial de pedidos se conservan. Para ofrecer un artículo distinto, debe crearse un producto nuevo con `POST`.
+
 Autenticación
 Todos los endpoints requieren un usuario autenticado.
 - 401 Unauthorized: usuario no autenticado o token inválido/expirado.
