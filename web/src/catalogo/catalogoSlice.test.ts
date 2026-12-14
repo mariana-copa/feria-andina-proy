@@ -1,0 +1,50 @@
+import { configureStore } from "@reduxjs/toolkit";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import catalogoReducer, { cargarProductos } from "./catalogoSlice";
+import { PRODUCTOS_SEMILLA } from "./productosSemilla";
+
+// Crea un store mínimo para verificar los estados del catálogo.
+function crearStore() {
+  return configureStore({ reducer: { catalogo: catalogoReducer } });
+}
+
+describe("catalogoSlice", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("inicia con los productos semilla", () => {
+    expect(crearStore().getState().catalogo.productos).toEqual(PRODUCTOS_SEMILLA);
+  });
+
+  it("carga los productos de la respuesta del servidor", async () => {
+    const productos = [PRODUCTOS_SEMILLA[0]];
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => productos }));
+    const store = crearStore();
+
+    await store.dispatch(cargarProductos("coop-1"));
+
+    expect(store.getState().catalogo).toMatchObject({ productos, estado: "succeeded", error: null });
+  });
+
+  it("usa la semilla de esa cooperativa si no hay conexión", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("sin conexión")));
+    const store = crearStore();
+
+    await store.dispatch(cargarProductos("coop-2"));
+
+    expect(store.getState().catalogo).toMatchObject({
+      productos: PRODUCTOS_SEMILLA.filter((producto) => producto.cooperativaId === "coop-2"),
+      estado: "succeeded",
+      error: null,
+    });
+  });
+
+  it("mantiene el estado fallido ante una respuesta HTTP no exitosa", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    const store = crearStore();
+
+    await store.dispatch(cargarProductos("coop-1"));
+
+    expect(store.getState().catalogo.estado).toBe("failed");
+    expect(store.getState().catalogo.error).toBe("No se pudo cargar el catálogo (500).");
+  });
+});

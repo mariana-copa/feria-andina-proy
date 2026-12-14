@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { PRODUCTOS_SEMILLA } from "./productosSemilla";
 import type { CatalogoState, Producto } from "./types";
 
 // Consulta los productos disponibles para una cooperativa.
@@ -16,13 +17,21 @@ export const cargarProductos = createAsyncThunk<Producto[], string, { rejectValu
 
       return (await respuesta.json()) as Producto[];
     } catch {
+      const productosSemilla = PRODUCTOS_SEMILLA.filter(
+        (producto) => producto.cooperativaId === cooperativaId,
+      );
+
+      if (productosSemilla.length > 0) {
+        return productosSemilla;
+      }
+
       return rejectWithValue("No se pudo conectar con el servidor.");
     }
   },
 );
 
 const estadoInicial: CatalogoState = {
-  productos: [],
+  productos: PRODUCTOS_SEMILLA,
   estado: "idle",
   error: null,
 };

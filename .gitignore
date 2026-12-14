@@ -12,7 +12,7 @@ node_modules/
 Thumbs.db
 .vscode/
 
-
 # Reportes de cobertura de tests
 coverage/
 *.lcov
+
