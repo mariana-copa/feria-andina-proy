@@ -1,19 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { configurarProductosPedidos, reiniciarPedidos } from './pedidos.service.js';
+import { crearProducto, editarProducto, listarProductos, listarProductosPropios } from './productos.service.js';
 
-const query = vi.hoisted(() => vi.fn());
-vi.mock('../db/pool.js', () => ({ pool: { query } }));
+const coop = '550e8400-e29b-41d4-a716-446655440000';
+const id = '550e8400-e29b-41d4-a716-446655440010';
+beforeEach(() => { reiniciarPedidos(); configurarProductosPedidos([{ id, cooperativaId: coop, nombre: 'Papa', precio: 10, stock: 3, activo: true }]); });
 
-import { listarProductos } from './productos.service.js';
+describe('servicio de productos en memoria compartida', () => {
+  it('lista catálogo activo y lista propia con inactivos', async () => {
+    editarProducto(id, coop, { activo: false });
+    await expect(listarProductos(coop, 1)).resolves.toEqual([]);
+    expect(listarProductosPropios(coop)).toHaveLength(1);
+  });
 
-describe('listarProductos', () => {
-  beforeEach(() => query.mockReset());
-
-  it('consulta con filtros y parámetros y convierte precio a number', async () => {
-    query.mockResolvedValue({ rows: [{ id: 'p1', cooperativa_id: 'c1', nombre: 'A', descripcion: null, precio: '12.50', stock: 3 }] });
-    await expect(listarProductos('c1', 2)).resolves.toEqual([
-      { id: 'p1', cooperativaId: 'c1', nombre: 'A', descripcion: null, precio: 12.5, stock: 3 },
-    ]);
-    expect(query).toHaveBeenCalledWith(expect.stringContaining('ORDER BY nombre ASC, id ASC'), ['c1', 2]);
-    expect(query.mock.calls[0]?.[0]).toContain('LIMIT 20 OFFSET ($2 - 1) * 20');
+  it('crea producto activo y modifica sus campos', () => {
+    const nuevo = crearProducto(coop, { nombre: 'Quinua', descripcion: null, precio: 20, stock: 2, imagenUrl: null });
+    expect(nuevo.activo).toBe(true);
+    expect(editarProducto(nuevo.id, coop, { precio: 22, stock: 1 }).precio).toBe(22);
   });
 });
