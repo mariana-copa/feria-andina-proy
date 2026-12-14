@@ -20,7 +20,7 @@ describe("catalogoSlice", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => productos }));
     const store = crearStore();
 
-    await store.dispatch(cargarProductos("coop-1"));
+    await store.dispatch(cargarProductos("550e8400-e29b-41d4-a716-446655440000"));
 
     expect(store.getState().catalogo).toMatchObject({ productos, estado: "succeeded", error: null });
   });
@@ -29,10 +29,10 @@ describe("catalogoSlice", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("sin conexión")));
     const store = crearStore();
 
-    await store.dispatch(cargarProductos("coop-2"));
+    await store.dispatch(cargarProductos("550e8400-e29b-41d4-a716-446655440000"));
 
     expect(store.getState().catalogo).toMatchObject({
-      productos: PRODUCTOS_SEMILLA.filter((producto) => producto.cooperativaId === "coop-2"),
+      productos: PRODUCTOS_SEMILLA.filter((producto) => producto.cooperativaId === "550e8400-e29b-41d4-a716-446655440000"),
       estado: "succeeded",
       error: null,
     });
@@ -42,7 +42,7 @@ describe("catalogoSlice", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     const store = crearStore();
 
-    await store.dispatch(cargarProductos("coop-1"));
+    await store.dispatch(cargarProductos("550e8400-e29b-41d4-a716-446655440000"));
 
     expect(store.getState().catalogo.estado).toBe("failed");
     expect(store.getState().catalogo.error).toBe("No se pudo cargar el catálogo (500).");
