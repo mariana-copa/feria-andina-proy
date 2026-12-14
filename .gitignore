@@ -11,3 +11,5 @@ node_modules/
 # Archivos del sistema
 Thumbs.db
 .vscode/
+
+coverage/
