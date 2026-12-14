@@ -35,19 +35,23 @@
 - **Cómo lo verificamos:** Ajusté la condición en `TarjetaProducto.tsx` a `producto.stock <= 0`, amplié `TarjetaProducto.test.tsx` con los casos borde (`stock: 1`, `stock: -1`), verifiqué tipos con `npx tsc --noEmit -p web/tsconfig.json` y comprobé con `npm test -w web`.
 
 ## 2026-12-13 · Endpoints y vistas de pedidos por rol (backend y frontend)
-- Quién: Mariana Soledad Copa
-- Herramienta: Codex
-- Prompt: Skills `nuevo-endpoint` y `diseno-feria-andina` + contrato `docs/api-pedidos.md` para implementar el flujo completo de pedidos (`POST`, `GET`, `PATCH /estado`) en memoria y sus vistas por rol en React/Redux.
-- Qué propuso la IA: Generó la arquitectura en 4 capas en `/api` con validación de transiciones (`409`) y reposición atómica de stock al cancelar, y en `/web` creó `pedidosSlice.ts` junto con las vistas diferenciadas para `comprador` y `cooperativa` siguiendo la guía de diseño.
-- Decisión: 🟢 aceptado
-- Por qué: Cumplía con la arquitectura en 4 capas, la separación de vistas por rol y la identidad visual de `diseno-feria-andina`.
-- Cómo lo verificamos: Tests de integración con Vitest y Supertest (`npm test -w api`, `npm test -w web`) y revisión manual posterior donde se registraron los fallos pendientes.
+- **Quién:** Mariana Soledad Copa
+- **Herramienta:** Codex
+- **Prompt:** Skills `nuevo-endpoint` y `diseno-feria-andina` + contrato `docs/api-pedidos.md` para implementar el flujo completo de pedidos (`POST`, `GET`, `PATCH /estado`) en memoria y sus vistas por rol en React/Redux.
+- **Qué propuso la IA:** Generó la arquitectura en 4 capas en `/api` con validación de transiciones (`409`) y reposición atómica de stock al cancelar, y en `/web` creó `pedidosSlice.ts` junto con las vistas diferenciadas para `comprador` y `cooperativa` siguiendo la guía de diseño.
+- **Decisión:** 🟢 aceptado
+- **Por qué:** Cumplía con la arquitectura en 4 capas, la separación de vistas por rol y la identidad visual de `diseno-feria-andina`.
+- **Cómo lo verificamos:** Tests de integración con Vitest y Supertest (`npm test -w api`, `npm test -w web`) y revisión manual posterior donde se registraron los fallos pendientes.
 
 ## 2026-12-14 · Refactorización, code review crítico y corrección OWASP (`dev-secret`)
-- Quién: Mariana Soledad Copa
-- Herramienta: Copilot
-- Prompt: Prompts de ronda de calidad (Pasos 1 a 4): cobertura con `coverage-v8`, refactorización de `pedidos.service.ts`, revisión del diff `frontend-catalogo` y auditoría OWASP Top 10:2025 sobre `/api`.
-- Qué propuso la IA: Extrajo `buscarPedidoOError` y `esTransicionPermitida` en `pedidos.service.ts`, señaló 6 hallazgos en el catálogo y detectó el fallback predecible `'dev-secret'` en `auth.service.ts` (`A01:2025 – Broken Access Control`).
-- Decisión: 🟡 ajustado
-- Por qué: Se aplicaron los refactores y el fix de seguridad en `auth.service.ts` exigiendo `AUTH_SECRET` explícito, pero en el code review del catálogo se descartó como falso positivo el reclamo sobre IDs semilla (`coop-1`) previos a la base de datos.
-- Cómo lo verificamos: Cobertura en verde con Vitest, tabla de veredictos del PR, `npm audit` (`0 vulnerabilities`) y test TDD rojo → verde en `auth.service.test.ts`.
+- **Quién:** Mariana Soledad Copa
+- **Herramienta:** Copilot
+- **Prompt:** Prompts de ronda de calidad (Pasos 1 a 4): cobertura con `coverage-v8`, refactorización de `pedidos.service.ts`, revisión del diff `frontend-catalogo` y auditoría OWASP Top 10:2025 sobre `/api`.
+- **Qué propuso la IA:** Extrajo `buscarPedidoOError` y `esTransicionPermitida` en `pedidos.service.ts`, señaló 6 hallazgos en el catálogo y detectó el fallback predecible `'dev-secret'` en `auth.service.ts` (`A01:2025 – Broken Access Control`).
+- **Decisión:** 🟡 ajustado
+- **Por qué:** Se aplicaron los refactores y el fix de seguridad en `auth.service.ts` exigiendo `AUTH_SECRET` explícito, pero en el code review del catálogo se descartó como falso positivo el reclamo sobre IDs semilla (`coop-1`) previos a la base de datos.
+- **Cómo lo verificamos:** Cobertura en verde con Vitest, tabla de veredictos del PR, `npm audit` (`0 vulnerabilities`) y test TDD rojo → verde en `auth.service.test.ts`.
+
+
+
+
