@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ErrorPedido, cambiarEstadoPedido, crearPedido, listarPedidos, obtenerPedido } from '../services/pedidos.service.js';
+import { ErrorPedido, cambiarEstadoPedido, crearPedido, listarPedidos, obtenerPedido, obtenerReporteVentas } from '../services/pedidos.service.js';
 
 function responderError(error: unknown, res: Response, next: NextFunction): void {
   if (error instanceof ErrorPedido) { res.status(error.codigo).json({ error: error.message }); return; }
@@ -36,5 +36,14 @@ export function cambiarEstadoPedidoController(req: Request, res: Response, next:
   const input = req.cambiarEstadoInput; const identidad = req.usuario;
   if (input === undefined || identidad === undefined) { res.status(400).json({ error: 'Solicitud inválida' }); return; }
   try { res.status(200).json(cambiarEstadoPedido(input.id, identidad.cooperativaId, input.estado)); }
+  catch (error: unknown) { responderError(error, res, next); }
+}
+
+// Devuelve el reporte de ventas del perfil cooperativa autenticado.
+export function obtenerReporteVentasController(req: Request, res: Response, next: NextFunction): void {
+  const identidad = req.usuario;
+  if (identidad === undefined) { res.status(401).json({ error: 'No autenticado' }); return; }
+  if (identidad.cooperativaId === null) { res.status(403).json({ error: 'No tiene permisos para acceder a este recurso' }); return; }
+  try { res.status(200).json(obtenerReporteVentas(identidad.cooperativaId, req.reporteVentasQuery?.desde, req.reporteVentasQuery?.hasta)); }
   catch (error: unknown) { responderError(error, res, next); }
 }
