@@ -52,6 +52,14 @@
 - **Por qué:** Se aplicaron los refactores y el fix de seguridad en `auth.service.ts` exigiendo `AUTH_SECRET` explícito, pero en el code review del catálogo se descartó como falso positivo el reclamo sobre IDs semilla (`coop-1`) previos a la base de datos.
 - **Cómo lo verificamos:** Cobertura en verde con Vitest, tabla de veredictos del PR, `npm audit` (`0 vulnerabilities`) y test TDD rojo → verde en `auth.service.test.ts`.
 
+## 2026-12-14 · Migración a PostgreSQL (Neon), catálogo multi-cooperativa y cercanía
+- **Quién:** Mariana Soledad Copa
+- **Herramienta:** Codex
+- **Prompt:** Migrar los servicios de autenticación, productos, pedidos y reportes desde memoria a PostgreSQL en Neon; habilitar `GET /api/productos` sin filtro obligatorio de cooperativa y conectar `localidad` de usuarios y cooperativas para ordenar el catálogo por cercanía.
+- **Qué propuso la IA:** Conectó el pool `pg` a Neon con consultas parametrizadas, agregó `JOIN cooperativa` en `productos.service.ts` para exponer `cooperativaNombre` y `cooperativaLocalidad`, devolvió `localidad` en el login y habilitó el selector de ordenamiento por cercanía en `Catalogo.tsx` y Redux.
+- **Decisión:** 🟡 ajustado
+- **Por qué:** Se volvió opcional el parámetro `cooperativaId` en `GET /api/productos` y se corrigió `Catalogo.tsx` para pedir todos los productos en lugar de un ID fijo de cooperativa. Se activó el orden automático por cercanía al iniciar sesión.
+- **Cómo lo verificamos:** test (`npm test -w api` y `npm test -w web`), verificación de tipos (`tsc --noEmit`), revisión de código y prueba manual en navegador con usuarios de distintas localidades (`sol@feria.test` en Maimará y `luz@feria.test` en Tilcara).
 
 
 
