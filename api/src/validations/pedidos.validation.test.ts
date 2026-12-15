@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { NextFunction, Request, Response } from 'express';
-import { validarCambioEstado, validarCrearPedido, validarListarPedidos, validarPedidoId } from './pedidos.validation.js';
+import { validarCambioEstado, validarCrearPedido, validarListarPedidos, validarPedidoId, validarReporteVentas } from './pedidos.validation.js';
 
 const coopId = '550e8400-e29b-41d4-a716-446655440000';
 const productoId = '550e8400-e29b-41d4-a716-446655440010';
@@ -30,6 +30,20 @@ describe('validaciones de pedidos', () => {
       validarListarPedidos({ query: { estado } } as unknown as Request, res, next);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(next).not.toHaveBeenCalled();
+    }
+  });
+  it('valida el rango opcional del reporte en formato fecha o timestamp ISO', () => {
+    const req = { query: { desde: '2026-01-01', hasta: '2026-01-31T23:59:59Z' } } as unknown as Request;
+    const next = vi.fn() as NextFunction;
+    validarReporteVentas(req, respuesta(), next);
+    expect(next).toHaveBeenCalledOnce();
+    expect(req.reporteVentasQuery).toEqual({ desde: '2026-01-01T00:00:00.000Z', hasta: '2026-01-31T23:59:59Z' });
+    for (const query of [{ desde: '2026-02-30' }, { desde: 'ayer' }, { desde: '2026-02-02', hasta: '2026-02-01' }]) {
+      const res = respuesta();
+      const siguiente = vi.fn() as NextFunction;
+      validarReporteVentas({ query } as unknown as Request, res, siguiente);
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(siguiente).not.toHaveBeenCalled();
     }
   });
 });
