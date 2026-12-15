@@ -7,6 +7,7 @@ export interface UsuarioAutenticado {
   email: string;
   rol: RolUsuario;
   cooperativaId: string | null;
+  localidad?: string | null;
 }
 
 interface RespuestaLogin {
