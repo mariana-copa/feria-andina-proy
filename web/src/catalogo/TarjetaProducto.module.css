@@ -9,8 +9,15 @@
 .stock, .sinStock { min-height: 1.5rem; margin: 0 0 .8rem; }
 .stock { color: #426447; }
 .sinStock { color: #8c3028; font-weight: 700; }
-.boton { width: 100%; min-height: 2.9rem; margin-top: auto; padding: .6rem; border: 0; background: #9b3d2f; color: white; font: 600 1rem Arial, Helvetica, sans-serif; cursor: pointer; }
+.accion { position: relative; margin-top: auto; }
+.boton { width: 100%; min-height: 2.9rem; padding: .6rem; border: 0; background: #9b3d2f; color: white; font: 600 1rem Arial, Helvetica, sans-serif; cursor: pointer; }
+.avisoStock { position: absolute; z-index: 1; right: 0; bottom: calc(100% + .35rem); width: max-content; max-width: 12rem; padding: .55rem .75rem; border-radius: .4rem; background: #4b382c; color: #fffdf8; font: 600 .85rem Arial, Helvetica, sans-serif; pointer-events: none; animation: aviso-flotante 1.8s ease both; }
+.avisoStock::after { position: absolute; top: 100%; right: 1rem; border: .35rem solid transparent; border-top-color: #4b382c; content: ""; }
+@keyframes aviso-flotante { 0% { opacity: 0; transform: translateY(.6rem); } 15%, 75% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-.5rem); } }
 .boton:hover:not(:disabled) { background: #7f3027; }
+.tarjeta:hover { background-color: rgb(210 180 140 / 40%);
+}
 .boton:focus-visible { outline: 3px solid #34566b; outline-offset: 3px; }
 .boton:disabled { background: #8c3028; cursor: not-allowed; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; } }
+
