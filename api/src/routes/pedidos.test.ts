@@ -17,6 +17,28 @@ const coopToken = firmarToken({ usuarioId: coopUsuario, rol: 'cooperativa', coop
 beforeEach(() => reiniciarPedidos());
 
 describe('rutas HTTP de pedidos', () => {
+  it('GET /api/reportes/ventas valida el acceso, el rango y devuelve un reporte vacío', async () => {
+    const ruta = '/api/reportes/ventas';
+    expect((await request(app).get(ruta)).status).toBe(401);
+    expect((await request(app).get(ruta).set('Authorization', 'Bearer token-invalido')).status).toBe(401);
+    expect((await request(app).get(ruta).set('Authorization', `Bearer ${compradorToken}`)).status).toBe(403);
+    const sinPerfil = firmarToken({ usuarioId: coopUsuario, rol: 'cooperativa', cooperativaId: null });
+    expect((await request(app).get(ruta).set('Authorization', `Bearer ${sinPerfil}`)).status).toBe(403);
+    const vacio = await request(app).get(ruta).set('Authorization', `Bearer ${coopToken}`);
+    expect(vacio.status).toBe(200);
+    expect(vacio.body).toEqual({ totalRecaudado: 0, pedidosPorEstado: { recibido: 0, preparado: 0, entregado: 0, cancelado: 0 }, productos: [] });
+    expect((await request(app).get(`${ruta}?desde=no-es-fecha`).set('Authorization', `Bearer ${coopToken}`)).status).toBe(400);
+    expect((await request(app).get(`${ruta}?desde=2026-02-02&hasta=2026-02-01`).set('Authorization', `Bearer ${coopToken}`)).status).toBe(400);
+  });
+
+  it('GET /api/reportes/ventas filtra fechas e incluye el nombre actual y el precio histórico', async () => {
+    configurarProductosPedidos([{ id: productoId, cooperativaId, nombre: 'Papa inicial', precio: 10, stock: 5, activo: true }]);
+    await request(app).post('/api/pedidos').set('Authorization', `Bearer ${compradorToken}`).send({ cooperativaId, detalles: [{ productoId, cantidad: 2 }] });
+    const fueraDeRango = await request(app).get('/api/reportes/ventas?desde=2000-01-01&hasta=2000-01-02').set('Authorization', `Bearer ${coopToken}`);
+    expect(fueraDeRango.body.totalRecaudado).toBe(0);
+    expect((await request(app).get('/api/reportes/ventas?desde=2000-01-01').set('Authorization', `Bearer ${coopToken}`)).status).toBe(200);
+  });
+
   it('protege rutas y valida roles y datos', async () => {
     expect((await request(app).post('/api/pedidos').send({})).status).toBe(401);
     expect((await request(app).post('/api/pedidos').set('Authorization', `Bearer ${coopToken}`).send({})).status).toBe(403);

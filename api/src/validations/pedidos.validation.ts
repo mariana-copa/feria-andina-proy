@@ -7,8 +7,32 @@ export interface CrearPedidoInput { cooperativaId: string; detalles: Array<{ pro
 export interface CambiarEstadoInput { id: string; estado: 'preparado' | 'entregado' | 'cancelado' }
 type EstadoPedidoQuery = 'recibido' | 'preparado' | 'entregado' | 'cancelado';
 export interface ListarPedidosQuery { estado?: EstadoPedidoQuery }
+export interface ReporteVentasQuery { desde?: string; hasta?: string }
 
-declare global { namespace Express { interface Request { crearPedidoInput?: CrearPedidoInput; pedidoId?: string; cambiarEstadoInput?: CambiarEstadoInput; listarPedidosQuery?: ListarPedidosQuery } } }
+declare global { namespace Express { interface Request { crearPedidoInput?: CrearPedidoInput; pedidoId?: string; cambiarEstadoInput?: CambiarEstadoInput; listarPedidosQuery?: ListarPedidosQuery; reporteVentasQuery?: ReporteVentasQuery } } }
+
+// Valida las fechas opcionales del reporte de ventas.
+export function validarReporteVentas(req: Request, res: Response, next: NextFunction): void {
+  const parsear = (valor: unknown): number | null => {
+    if (valor === undefined) return null;
+    if (typeof valor !== 'string') return Number.NaN;
+    const fechaDia = /^\d{4}-\d{2}-\d{2}$/;
+    const fechaIso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/;
+    if (!fechaDia.test(valor) && !fechaIso.test(valor)) return Number.NaN;
+    const tiempo = Date.parse(valor);
+    if (!Number.isFinite(tiempo)) return Number.NaN;
+    const dia = valor.slice(0, 10);
+    if (new Date(`${dia}T00:00:00.000Z`).toISOString().slice(0, 10) !== dia) return Number.NaN;
+    return tiempo;
+  };
+  const desde = req.query.desde;
+  const hasta = req.query.hasta;
+  const inicio = parsear(desde);
+  const fin = parsear(hasta);
+  if (Number.isNaN(inicio) || Number.isNaN(fin) || (inicio !== null && fin !== null && inicio > fin)) { res.status(400).json({ error: 'El rango de fechas es inválido' }); return; }
+  req.reporteVentasQuery = { ...(typeof desde === 'string' ? { desde: `${desde}${/^\d{4}-\d{2}-\d{2}$/.test(desde) ? 'T00:00:00.000Z' : ''}` } : {}), ...(typeof hasta === 'string' ? { hasta: `${hasta}${/^\d{4}-\d{2}-\d{2}$/.test(hasta) ? 'T23:59:59.999Z' : ''}` } : {}) };
+  next();
+}
 
 // Valida el filtro opcional por estado.
 export function validarListarPedidos(req: Request, res: Response, next: NextFunction): void {

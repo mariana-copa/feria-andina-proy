@@ -4,6 +4,7 @@ interface DetallePedido { productoId: string; cantidad: number; precioUnitario: 
 interface Pedido { id: string; compradorId: string; cooperativaId: string; estado: EstadoPedido; total: number; creadoEn: string; actualizadoEn: string; detalles: DetallePedido[] }
 export class ErrorPedido extends Error { constructor(public readonly codigo: number, mensaje: string) { super(mensaje); } }
 type FiltroEstadoPedido = EstadoPedido | undefined;
+export interface ReporteVentas { totalRecaudado: number; pedidosPorEstado: Record<EstadoPedido, number>; productos: Array<{ productoId: string; nombre: string; cantidadVendida: number; subtotal: number }> }
 
 const cooperativaInicial = '550e8400-e29b-41d4-a716-446655440000';
 let cooperativas = new Set<string>([cooperativaInicial]);
@@ -95,6 +96,29 @@ export function listarPedidos(rol: 'comprador' | 'cooperativa', usuarioId: strin
     .filter((pedido) => estado === undefined || pedido.estado === estado)
     .sort((primero, segundo) => segundo.creadoEn.localeCompare(primero.creadoEn))
     .map((pedido) => ({ ...pedido, detalles: [...pedido.detalles] }));
+}
+
+// Calcula las ventas históricas y cantidades por producto de una cooperativa.
+export function obtenerReporteVentas(cooperativaId: string, desde?: string, hasta?: string): ReporteVentas {
+  const inicio = desde === undefined ? Number.NEGATIVE_INFINITY : new Date(desde).getTime();
+  const fin = hasta === undefined ? Number.POSITIVE_INFINITY : new Date(hasta).getTime();
+  const seleccionados = pedidos.filter((pedido) => pedido.cooperativaId === cooperativaId && new Date(pedido.creadoEn).getTime() >= inicio && new Date(pedido.creadoEn).getTime() <= fin);
+  const pedidosPorEstado: Record<EstadoPedido, number> = { recibido: 0, preparado: 0, entregado: 0, cancelado: 0 };
+  const ventas = new Map<string, { productoId: string; nombre: string; cantidadVendida: number; subtotal: number }>();
+  let totalRecaudado = 0;
+  for (const pedido of seleccionados) {
+    pedidosPorEstado[pedido.estado] += 1;
+    if (pedido.estado === 'cancelado') continue;
+    totalRecaudado += pedido.total;
+    for (const detalle of pedido.detalles) {
+      const producto = productos.find((elemento) => elemento.id === detalle.productoId);
+      const venta = ventas.get(detalle.productoId) ?? { productoId: detalle.productoId, nombre: producto?.nombre ?? detalle.productoId, cantidadVendida: 0, subtotal: 0 };
+      venta.cantidadVendida += detalle.cantidad;
+      venta.subtotal += detalle.cantidad * detalle.precioUnitario;
+      ventas.set(detalle.productoId, venta);
+    }
+  }
+  return { totalRecaudado, pedidosPorEstado, productos: [...ventas.values()].sort((a, b) => b.subtotal - a.subtotal) };
 }
 
 function esTransicionPermitida(estadoActual: EstadoPedido, estadoSiguiente: 'preparado' | 'entregado' | 'cancelado'): boolean {

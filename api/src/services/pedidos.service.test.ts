@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cambiarEstadoPedido, configurarProductosPedidos, crearPedido, listarPedidos, obtenerPedido, reiniciarPedidos } from './pedidos.service.js';
+import { actualizarProductoMemoria, cambiarEstadoPedido, configurarProductosPedidos, crearPedido, listarPedidos, obtenerPedido, obtenerReporteVentas, reiniciarPedidos } from './pedidos.service.js';
 
 const cooperativaId = '550e8400-e29b-41d4-a716-446655440000';
 const compradorId = '550e8400-e29b-41d4-a716-446655440001';
@@ -79,5 +79,20 @@ describe('servicio de pedidos en memoria', () => {
 
     expect(errorConsulta).toMatchObject({ codigo: 404, message: 'El pedido no existe' });
     expect(errorCambioEstado).toEqual(errorConsulta);
+  });
+
+  it('calcula el reporte desde totales y precios históricos, incluye productos inactivos y excluye cancelados', () => {
+    configurarProductosPedidos([{ id: p1, cooperativaId, nombre: 'Papa', precio: 10, stock: 5, activo: true }, { id: p2, cooperativaId, nombre: 'Maíz', precio: 4, stock: 5, activo: true }]);
+    const primero = crearPedido(compradorId, cooperativaId, [{ productoId: p1, cantidad: 2 }, { productoId: p2, cantidad: 1 }]);
+    cambiarEstadoPedido(primero.id, cooperativaId, 'preparado');
+    crearPedido(compradorId, cooperativaId, [{ productoId: p1, cantidad: 1 }]);
+    const cancelado = crearPedido(compradorId, cooperativaId, [{ productoId: p2, cantidad: 1 }]);
+    cambiarEstadoPedido(cancelado.id, cooperativaId, 'cancelado');
+    actualizarProductoMemoria(p1, { nombre: 'Papa actualizada', precio: 99, activo: false });
+    const reporte = obtenerReporteVentas(cooperativaId);
+    expect(reporte.totalRecaudado).toBe(34);
+    expect(reporte.pedidosPorEstado).toEqual({ recibido: 1, preparado: 1, entregado: 0, cancelado: 1 });
+    expect(reporte.productos).toEqual([{ productoId: p1, nombre: 'Papa actualizada', cantidadVendida: 3, subtotal: 30 }, { productoId: p2, nombre: 'Maíz', cantidadVendida: 1, subtotal: 4 }]);
+    expect(obtenerReporteVentas('otra-cooperativa')).toEqual({ totalRecaudado: 0, pedidosPorEstado: { recibido: 0, preparado: 0, entregado: 0, cancelado: 0 }, productos: [] });
   });
 });
