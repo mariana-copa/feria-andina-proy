@@ -33,3 +33,9 @@
 .error { padding: .8rem; color: #fff; background: var(--alerta); }
 @media (max-width: 36rem) { .marco { padding: 1rem; } .encabezado { display: block; } .bajada { margin-bottom: 0; } .controles { display: grid; } .cabeceraPedido { display: grid; } .detalles li { display: grid; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+.contenedorPanel { max-width: 79rem; margin: 0 auto; }
+.navegacion { display: flex; gap: .25rem; padding: 1rem 1.5rem 0; background: #f2efe7; border-bottom: 1px solid #b8b09f; }
+.navegacion button { min-height: 2.8rem; padding: .55rem 1rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #292820; font: 600 1rem Arial, Helvetica, sans-serif; cursor: pointer; }
+.navegacion button[aria-current="page"] { border-bottom-color: #9b3d2f; color: #762e24; }
+.navegacion button:focus-visible { outline: 3px solid #34566b; outline-offset: 2px; }
+@media (max-width: 36rem) { .navegacion { padding: .5rem .5rem 0; overflow-x: auto; } .navegacion button { padding-inline: .65rem; white-space: nowrap; } }
