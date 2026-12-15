@@ -1,13 +1,27 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { pool } from '../db/pool.js';
 
 export type Rol = 'comprador' | 'cooperativa';
 export interface Identidad { usuarioId: string; rol: Rol; cooperativaId: string | null }
-interface UsuarioAlmacen extends Identidad { id: string; email: string; passwordHash: string }
-export interface UsuarioPublico { id: string; email: string; rol: Rol; cooperativaId: string | null }
+export interface UsuarioPublico { id: string; email: string; rol: Rol; cooperativaId: string | null; localidad: string | null }
 export interface ResultadoLogin { token: string; usuario: UsuarioPublico }
-
-const cooperativaIdSemilla = '550e8400-e29b-41d4-a716-446655440000';
 const hash = (password: string): string => createHash('sha256').update(password).digest('hex');
+// Devuelve la identidad del usuario solo cuando coincide el hash o la clave semilla en texto plano.
+export async function autenticarUsuario(email: string, password: string): Promise<ResultadoLogin | null> {
+  const resultado = await pool.query<{ id: string; email: string; rol: Rol; cooperativaId: string | null; localidad: string | null; passwordHash: string }>('SELECT u.id, u.email, u.rol, u.localidad, c.id AS "cooperativaId", u.password_hash AS "passwordHash" FROM usuario u LEFT JOIN cooperativa c ON c.usuario_id = u.id WHERE u.email = $1', [email]);
+  const usuario = resultado.rows[0];
+  if (usuario === undefined) return null;
+  const guardado = usuario.passwordHash;
+  const valido = guardado === password || (() => {
+    if (!/^[a-f\d]{64}$/i.test(guardado)) return false;
+    const esperado = Buffer.from(hash(password), 'hex');
+    const recibido = Buffer.from(guardado, 'hex');
+    return esperado.length === recibido.length && timingSafeEqual(esperado, recibido);
+  })();
+  if (!valido) return null;
+  const identidad: Identidad = { usuarioId: usuario.id, rol: usuario.rol, cooperativaId: usuario.cooperativaId };
+  return { token: firmarToken(identidad), usuario: { id: usuario.id, email: usuario.email, rol: usuario.rol, cooperativaId: usuario.cooperativaId, localidad: usuario.localidad } };
+}
 function obtenerAuthSecret(): string {
   const secret = process.env.AUTH_SECRET;
   if (secret === undefined || secret.trim() === '') {
@@ -16,10 +30,6 @@ function obtenerAuthSecret(): string {
   return secret;
 }
 
-const usuarios: UsuarioAlmacen[] = [
-  { id: '550e8400-e29b-41d4-a716-446655440001', usuarioId: '550e8400-e29b-41d4-a716-446655440001', email: 'comprador@feria.test', rol: 'comprador', cooperativaId: null, passwordHash: hash('compra123') },
-  { id: '550e8400-e29b-41d4-a716-446655440002', usuarioId: '550e8400-e29b-41d4-a716-446655440002', email: 'cooperativa@feria.test', rol: 'cooperativa', cooperativaId: cooperativaIdSemilla, passwordHash: hash('cooperativa123') },
-];
 
 // Firma el contenido de identidad como token compacto.
 export function firmarToken(identidad: Identidad): string {
@@ -49,15 +59,3 @@ export function verificarToken(token: string): Identidad | null {
 }
 
 // Comprueba las credenciales y devuelve solo los datos públicos del usuario.
-export function iniciarSesion(email: string, password: string): ResultadoLogin | null {
-  const usuario = usuarios.find((elemento) => elemento.email === email);
-  const hashIngresado = hash(password);
-  if (usuario === undefined) {
-    timingSafeEqual(Buffer.from(hashIngresado), Buffer.from(hash('credencial-inexistente')));
-    return null;
-  }
-  const hashGuardado = Buffer.from(usuario.passwordHash, 'hex');
-  if (!timingSafeEqual(Buffer.from(hashIngresado, 'hex'), hashGuardado)) return null;
-  const identidad: Identidad = { usuarioId: usuario.usuarioId, rol: usuario.rol, cooperativaId: usuario.cooperativaId };
-  return { token: firmarToken(identidad), usuario: { id: usuario.id, email: usuario.email, rol: usuario.rol, cooperativaId: usuario.cooperativaId } };
-}

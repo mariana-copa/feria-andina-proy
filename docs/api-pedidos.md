@@ -9,7 +9,7 @@
 | `email` | `text` | Sí |
 | `hash_contrasena` | `text` | Sí |
 | `rol` | `text` (`cooperativa` o `comprador`) | Sí |
-| `localidad` | `text` | Sí |
+| `localidad` | `text` | No (puede ser `null`) |
 | `barrio` | `text` | No |
 | `calle` | `text` | No |
 | `numero_celular` | `text` | No |
@@ -87,9 +87,17 @@ La clave primaria es compuesta por (`pedido_id`, `producto_id`), de modo que un 
 
 ## Contrato de endpoints 
 
+### Catálogo público de productos
+
+`GET /api/productos` permite consultar el catálogo sin autenticación. La consulta admite `cooperativaId` (opcional, UUID) para filtrar por cooperativa y `pagina` (opcional, entero positivo, por defecto `1`). Cada página contiene hasta 20 productos.
+
+Cada producto del catálogo incluye `cooperativaNombre` y `cooperativaLocalidad` obtenidos del perfil de la cooperativa; `cooperativaLocalidad` puede ser `null`.
+
+Responde `200 OK` con un arreglo ordenado por nombre de productos activos. Sin `cooperativaId`, incluye productos activos de todas las cooperativas; con un UUID válido, limita el resultado a esa cooperativa. Un UUID inválido o un valor repetido/no textual responde `400 Bad Request` con `{ "error": "cooperativaId debe tener formato UUID válido" }`. Un valor inválido de `pagina` responde `400` con `{ "error": "pagina debe ser un entero positivo" }`.
+
 ### ABM de productos para cooperativas
 
-Los tres endpoints requieren `autenticar` y el rol `cooperativa`. El `cooperativaId` siempre se toma del token. Los productos se mantienen en la colección en memoria compartida con pedidos.
+Los tres endpoints requieren `autenticar` y el rol `cooperativa`. El `cooperativaId` siempre se toma del token. Los productos se almacenan en PostgreSQL.
 
 - `GET /api/productos/mios`: devuelve todos los productos propios, activos e inactivos (`200`).
 - `POST /api/productos`: recibe `{ "nombre": "Papa", "descripcion": null, "precio": 100, "stock": 5, "imagenUrl": null }`. `nombre` no puede estar vacío; `precio` debe ser finito y mayor que cero; `stock` entero no negativo; descripción e imagen son opcionales y aceptan `null`. Crea el producto activo con UUID y responde `201`.
@@ -101,6 +109,8 @@ Autenticación
 Todos los endpoints requieren un usuario autenticado.
 - 401 Unauthorized: usuario no autenticado o token inválido/expirado.
   { "error": "No autenticado" }
+
+`POST /api/auth/login` responde con `{ "token": "...", "usuario": { "id": "uuid", "email": "...", "rol": "comprador", "cooperativaId": null, "localidad": "Tilcara" } }`. `localidad` contiene el dato del usuario y puede ser `null` si no está cargado.
 
 0. Listar pedidos
 Método y ruta: GET /api/pedidos

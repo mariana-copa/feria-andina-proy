@@ -3,7 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export interface ProductosQuery {
-  cooperativaId: string;
+  cooperativaId?: string;
   pagina: number;
 }
 export type CrearProductoInput = { nombre: string; descripcion?: string | null; precio: number; stock: number; imagenUrl?: string | null };
@@ -50,8 +50,8 @@ export function validarEditarProducto(req: Request, res: Response, next: NextFun
 export function validarConsultaProductos(req: Request, res: Response, next: NextFunction): void {
   const { cooperativaId, pagina } = req.query;
 
-  if (typeof cooperativaId !== 'string' || !uuidRegex.test(cooperativaId)) {
-    res.status(400).json({ error: 'cooperativaId es obligatorio y debe tener formato UUID válido' });
+  if (cooperativaId !== undefined && (typeof cooperativaId !== 'string' || !uuidRegex.test(cooperativaId))) {
+    res.status(400).json({ error: 'cooperativaId debe tener formato UUID válido' });
     return;
   }
 
@@ -68,6 +68,6 @@ export function validarConsultaProductos(req: Request, res: Response, next: Next
     }
   }
 
-  req.productosQuery = { cooperativaId, pagina: paginaValidada };
+  req.productosQuery = { ...(cooperativaId === undefined ? {} : { cooperativaId }), pagina: paginaValidada };
   next();
 }
