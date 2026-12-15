@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { randomUUID } from 'node:crypto';
 import { pool } from '../db/pool.js';
 
 export type EstadoPedido = 'recibido' | 'preparado' | 'entregado' | 'cancelado';
@@ -37,12 +38,12 @@ export async function crearPedido(compradorId: string, cooperativaId: string, de
     }
     const lineas = detalles.map((linea) => ({ ...linea, precioUnitario: Number(porId.get(linea.productoId)?.precio) }));
     const total = lineas.reduce((suma, linea) => suma + linea.precioUnitario * linea.cantidad, 0);
-    const insertado = await cliente.query<FilaPedido>('INSERT INTO pedido (comprador_id, cooperativa_id, estado, total) VALUES ($1, $2, $3, $4) RETURNING id, comprador_id AS "compradorId", cooperativa_id AS "cooperativaId", estado, total, creado_en AS "creadoEn", actualizado_en AS "actualizadoEn"', [compradorId, cooperativaId, 'recibido', total]);
+    const insertado = await cliente.query<FilaPedido>('INSERT INTO pedido (id, comprador_id, cooperativa_id, estado, total) VALUES ($1, $2, $3, $4, $5) RETURNING id, comprador_id AS "compradorId", cooperativa_id AS "cooperativaId", estado, total, creado_en AS "creadoEn", actualizado_en AS "actualizadoEn"', [randomUUID(), compradorId, cooperativaId, 'recibido', total]);
     const fila = insertado.rows[0];
     if (fila === undefined) throw new Error('No se pudo crear el pedido');
     for (const linea of lineas) {
       await cliente.query('UPDATE producto SET stock = stock - $1 WHERE id = $2', [linea.cantidad, linea.productoId]);
-      await cliente.query('INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario) VALUES ($1, $2, $3, $4)', [fila.id, linea.productoId, linea.cantidad, linea.precioUnitario]);
+      await cliente.query('INSERT INTO detalle_pedido (id, pedido_id, producto_id, cantidad, precio_unitario) VALUES ($1, $2, $3, $4, $5)', [randomUUID(), fila.id, linea.productoId, linea.cantidad, linea.precioUnitario]);
     }
     await cliente.query('COMMIT');
     return mapearPedido(fila, lineas);
