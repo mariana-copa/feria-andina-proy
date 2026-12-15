@@ -6,6 +6,8 @@ export interface Producto {
   precio: number;
   stock: number;
   imagenUrl: string | null;
+  cooperativaNombre?: string;
+  cooperativaLocalidad?: string | null;
 }
 
 export type EstadoCatalogo = "idle" | "loading" | "succeeded" | "failed";

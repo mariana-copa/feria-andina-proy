@@ -25,6 +25,27 @@ describe("catalogoSlice", () => {
     expect(store.getState().catalogo).toMatchObject({ productos, estado: "succeeded", error: null });
   });
 
+  it("consulta todas las cooperativas cuando no recibe filtro", async () => {
+    const productos = PRODUCTOS_SEMILLA;
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => productos });
+    vi.stubGlobal("fetch", fetchMock);
+    const store = crearStore();
+
+    await store.dispatch(cargarProductos(undefined));
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/productos");
+    expect(store.getState().catalogo.productos).toHaveLength(12);
+  });
+
+  it("usa todos los productos semilla si no hay conexión ni filtro", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("sin conexión")));
+    const store = crearStore();
+
+    await store.dispatch(cargarProductos(undefined));
+
+    expect(store.getState().catalogo).toMatchObject({ productos: PRODUCTOS_SEMILLA, estado: "succeeded", error: null });
+  });
+
   it("usa la semilla de esa cooperativa si no hay conexión", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("sin conexión")));
     const store = crearStore();

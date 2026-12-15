@@ -3,13 +3,14 @@ import { PRODUCTOS_SEMILLA } from "./productosSemilla";
 import type { CatalogoState, Producto } from "./types";
 
 // Consulta los productos disponibles para una cooperativa.
-export const cargarProductos = createAsyncThunk<Producto[], string, { rejectValue: string }>(
+export const cargarProductos = createAsyncThunk<Producto[], string | undefined, { rejectValue: string }>(
   "catalogo/cargarProductos",
   async (cooperativaId, { rejectWithValue }) => {
     try {
-      const respuesta = await fetch(
-        `/api/productos?cooperativaId=${encodeURIComponent(cooperativaId)}`,
-      );
+      const url = cooperativaId === undefined
+        ? "/api/productos"
+        : `/api/productos?cooperativaId=${encodeURIComponent(cooperativaId)}`;
+      const respuesta = await fetch(url);
 
       if (!respuesta.ok) {
         return rejectWithValue(`No se pudo cargar el catálogo (${respuesta.status}).`);
@@ -17,9 +18,9 @@ export const cargarProductos = createAsyncThunk<Producto[], string, { rejectValu
 
       return (await respuesta.json()) as Producto[];
     } catch {
-      const productosSemilla = PRODUCTOS_SEMILLA.filter(
-        (producto) => producto.cooperativaId === cooperativaId,
-      );
+      const productosSemilla = cooperativaId === undefined
+        ? PRODUCTOS_SEMILLA
+        : PRODUCTOS_SEMILLA.filter((producto) => producto.cooperativaId === cooperativaId);
 
       if (productosSemilla.length > 0) {
         return productosSemilla;
