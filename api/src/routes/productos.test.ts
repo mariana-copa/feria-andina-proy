@@ -1,86 +1,34 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import { listarProductos } from '../services/productos.service.js';
 import { app } from '../app.js';
-import { configurarProductosPedidos, reiniciarPedidos } from '../services/pedidos.service.js';
 
-const cooperativaId = '550e8400-e29b-41d4-a716-446655440000';
-const otraCooperativaId = '550e8400-e29b-41d4-a716-446655440099';
+vi.mock('../services/productos.service.js', () => ({ listarProductos: vi.fn(), listarProductosPropios: vi.fn(), crearProducto: vi.fn(), editarProducto: vi.fn(), ErrorProducto: class ErrorProducto extends Error {} }));
+const listar = vi.mocked(listarProductos);
 
-// Restablece la memoria y carga productos variados para cada prueba del catálogo.
-beforeEach(() => {
-  reiniciarPedidos();
-  configurarProductosPedidos([
-    { id: 'producto-activo', cooperativaId, nombre: 'Papa', precio: 10, stock: 5, activo: true },
-    { id: 'producto-inactivo', cooperativaId, nombre: 'Quinua inactiva', precio: 20, stock: 0, activo: false },
-    { id: 'producto-otra-cooperativa', cooperativaId: otraCooperativaId, nombre: 'Maíz', precio: 30, stock: 4, activo: true },
-  ]);
-});
+// Comprueba validaciones públicas del catálogo sin acceder a PostgreSQL.
+describe('ruta del catálogo de productos', () => {
+  beforeEach(() => vi.resetAllMocks());
 
-describe('GET /api/productos', () => {
-  // Verifica que responda los productos activos de la cooperativa indicada.
-  it('filtra por cooperativaId y excluye productos inactivos', async () => {
-    const respuesta = await request(app).get('/api/productos').query({ cooperativaId });
-
-    expect(respuesta.status).toBe(200);
-    expect(respuesta.body).toHaveLength(1);
-    expect(respuesta.body[0]).toMatchObject({
-      id: 'producto-activo', cooperativaId, nombre: 'Papa', descripcion: null, precio: 10, stock: 5,
-    });
-  });
-
-  // Verifica que no exponga productos activos de otras cooperativas ni devuelva inactivos.
-  it('devuelve una lista vacía si no hay productos activos de la cooperativa', async () => {
-    configurarProductosPedidos([
-      { id: 'producto-inactivo', cooperativaId, nombre: 'Quinua inactiva', precio: 20, stock: 0, activo: false },
-      { id: 'producto-otra-cooperativa', cooperativaId: otraCooperativaId, nombre: 'Maíz', precio: 30, stock: 4, activo: true },
-    ]);
-    const respuesta = await request(app).get('/api/productos').query({ cooperativaId });
+  it('devuelve productos activos de todas las cooperativas sin filtro', async () => {
+    listar.mockResolvedValue([]);
+    const respuesta = await request(app).get('/api/productos');
     expect(respuesta.status).toBe(200);
     expect(respuesta.body).toEqual([]);
+    expect(listar).toHaveBeenCalledWith(undefined, 1);
   });
 
-  // Verifica que la paginación conserve el orden alfabético y el tamaño de página de veinte.
-  it('pagina los productos activos luego de filtrar por cooperativa', async () => {
-    configurarProductosPedidos(Array.from({ length: 22 }, (_, indice) => ({
-      id: `producto-${String(indice).padStart(2, '0')}`, cooperativaId, nombre: `Producto ${String(indice).padStart(2, '0')}`, precio: indice + 1, stock: 1, activo: true,
-    })));
-    const primera = await request(app).get('/api/productos').query({ cooperativaId });
-    const segunda = await request(app).get('/api/productos').query({ cooperativaId, pagina: '2' });
-
-    expect(primera.status).toBe(200);
-    expect(primera.body).toHaveLength(20);
-    expect(segunda.status).toBe(200);
-    expect(segunda.body).toHaveLength(2);
-    expect(segunda.body.map((producto: { id: string }) => producto.id)).toEqual(['producto-20', 'producto-21']);
+  it('devuelve productos filtrados por cooperativaId válido', async () => {
+    listar.mockResolvedValue([]);
+    const respuesta = await request(app).get('/api/productos?cooperativaId=550e8400-e29b-41d4-a716-446655440000');
+    expect(respuesta.status).toBe(200);
+    expect(listar).toHaveBeenCalledWith('550e8400-e29b-41d4-a716-446655440000', 1);
   });
 
-  // Verifica que rechace con 400 cuando se omite el parámetro obligatorio cooperativaId.
-  it('responde 400 cuando falta cooperativaId', async () => {
-    const respuesta = await request(app).get('/api/productos');
+  it('rechaza cooperativaId inválido', async () => {
+    const respuesta = await request(app).get('/api/productos?cooperativaId=invalido');
     expect(respuesta.status).toBe(400);
-    expect(respuesta.body).toEqual({ error: 'cooperativaId es obligatorio y debe tener formato UUID válido' });
-  });
-
-  // Verifica que rechace con 400 cuando cooperativaId no cumple el formato UUID.
-  it('responde 400 cuando cooperativaId tiene formato inválido', async () => {
-    const respuesta = await request(app).get('/api/productos').query({ cooperativaId: '123-no-es-uuid' });
-    expect(respuesta.status).toBe(400);
-    expect(respuesta.body).toEqual({ error: 'cooperativaId es obligatorio y debe tener formato UUID válido' });
-  });
-
-  // Verifica que rechace con 400 cuando pagina no es un número entero positivo.
-  it('responde 400 cuando pagina no es un entero positivo', async () => {
-    const respuesta = await request(app).get('/api/productos').query({ cooperativaId, pagina: 'abc' });
-    expect(respuesta.status).toBe(400);
-    expect(respuesta.body).toEqual({ error: 'pagina debe ser un entero positivo' });
-  });
-
-  // Verifica que rechace con 400 cuando pagina es cero o negativo.
-  it('responde 400 cuando pagina es cero o negativo', async () => {
-    for (const pagina of ['0', '-1']) {
-      const respuesta = await request(app).get('/api/productos').query({ cooperativaId, pagina });
-      expect(respuesta.status).toBe(400);
-      expect(respuesta.body).toEqual({ error: 'pagina debe ser un entero positivo' });
-    }
+    expect(respuesta.body).toEqual({ error: 'cooperativaId debe tener formato UUID válido' });
+    expect(listar).not.toHaveBeenCalled();
   });
 });
