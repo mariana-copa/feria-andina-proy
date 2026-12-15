@@ -76,4 +76,21 @@ describe("PanelCooperativa", () => {
     renderPanel();
     expect((await screen.findByRole("alert")).textContent).toContain("No hay conexión para cargar los pedidos.");
   });
+
+  it("navega entre las tres pestañas", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => Promise.resolve({
+      ok: true,
+      json: async () => url.includes("/api/reportes/ventas")
+        ? { totalRecaudado: 0, pedidosPorEstado: { recibido: 0, preparado: 0, entregado: 0, cancelado: 0 }, productos: [] }
+        : [],
+    })));
+    renderPanel();
+    expect(await screen.findByText("Todavía no hay pedidos para mostrar.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mis Productos" }));
+    expect(await screen.findByRole("heading", { name: "Mis productos" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reporte de Ventas" }));
+    expect(await screen.findByRole("heading", { name: "Reporte de Ventas" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Pedidos" }));
+    expect(await screen.findByText("Todavía no hay pedidos para mostrar.")).toBeTruthy();
+  });
 });
