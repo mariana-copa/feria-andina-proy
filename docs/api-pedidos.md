@@ -334,3 +334,27 @@ Reglas de negocio — servicio
 - Al cancelar, repone el stock de las líneas del pedido dentro de una única transacción.
 - Si el cambio se completa correctamente, responde 200 OK.
 
+## Reporte de ventas
+
+### GET /api/reportes/ventas
+
+Requiere `autenticar` y el rol `cooperativa`. El reporte se limita al `cooperativaId` del token; si no hay perfil asociado, responde `403 Forbidden`.
+
+Query opcional: `desde` y `hasta`, cada uno en formato `YYYY-MM-DD` o timestamp ISO válido. Los días se consideran completos, en UTC. Si una fecha tiene formato inválido o `desde` es posterior a `hasta`, responde `400 Bad Request`.
+
+Respuesta `200 OK`:
+
+```json
+{
+  "totalRecaudado": 5000,
+  "pedidosPorEstado": { "recibido": 1, "preparado": 0, "entregado": 1, "cancelado": 0 },
+  "productos": [
+    { "productoId": "uuid", "nombre": "Papa", "cantidadVendida": 2, "subtotal": 5000 }
+  ]
+}
+```
+
+El rango se aplica a `pedido.creadoEn`. `totalRecaudado` suma el total histórico de los pedidos no cancelados; `pedidosPorEstado` cuenta todos los pedidos del rango, incluidos los cancelados. `productos` agrupa detalles de pedidos no cancelados, multiplica cantidad por `precioUnitario` histórico, usa el nombre actual del producto aunque esté inactivo y se ordena por subtotal descendente. Sin pedidos, los totales y conteos son cero y `productos` es `[]`.
+
+Errores esperados: `400 Bad Request` por fechas inválidas o rango invertido; `401 Unauthorized` por falta de autenticación o token inválido/expirado; `403 Forbidden` por rol distinto de cooperativa o perfil cooperativa ausente.
+
