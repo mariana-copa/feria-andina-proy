@@ -8,11 +8,12 @@ const consulta = vi.mocked(pool.query);
 describe('servicio de productos PostgreSQL', () => {
   beforeEach(() => vi.resetAllMocks());
   it('lista productos con mapeo camelCase y precio numérico', async () => {
-    consulta.mockResolvedValueOnce({ rows: [{ id: 'p', cooperativaId: 'c', cooperativaNombre: 'CAUQUEVA', cooperativaLocalidad: 'Maimará', nombre: 'Papa', descripcion: null, precio: '12.50', stock: 2, imagenUrl: null, activo: true }], command: 'SELECT', rowCount: 1 } as never);
-    await expect(listarProductos('c', 2)).resolves.toMatchObject([{ precio: 12.5, cooperativaId: 'c', cooperativaNombre: 'CAUQUEVA', cooperativaLocalidad: 'Maimará' }]);
+    consulta.mockResolvedValueOnce({ rows: [{ id: 'p', cooperativaId: 'c', cooperativaNombre: 'CAUQUEVA', cooperativaLocalidad: 'Maimará', nombre: 'Papa', descripcion: 'Papa cultivada en la Quebrada.', precio: '12.50', stock: 2, imagenUrl: null, activo: true }], command: 'SELECT', rowCount: 1 } as never);
+    await expect(listarProductos('c', 2)).resolves.toMatchObject([{ precio: 12.5, cooperativaId: 'c', cooperativaNombre: 'CAUQUEVA', cooperativaLocalidad: 'Maimará', descripcion: 'Papa cultivada en la Quebrada.' }]);
     expect(consulta.mock.calls[0]?.[1]).toEqual(['c', 20, 20]);
     expect(consulta.mock.calls[0]?.[0]).toContain('JOIN cooperativa c ON c.id = p.cooperativa_id');
     expect(consulta.mock.calls[0]?.[0]).toContain('c.localidad AS "cooperativaLocalidad"');
+    expect(consulta.mock.calls[0]?.[0]).toContain('p.descripcion');
   });
   it('lista todos los productos activos sin filtro de cooperativa', async () => {
     consulta.mockResolvedValueOnce({ rows: [], command: 'SELECT', rowCount: 0 } as never);
