@@ -12,6 +12,7 @@ export function TarjetaProducto({ producto }: { producto: Producto }) {
   const cooperativaSemilla = COOPERATIVAS_SEMILLA.find((item) => item.id === producto.cooperativaId);
   const nombreCooperativa = producto.cooperativaNombre ?? cooperativaSemilla?.nombre ?? "Cooperativa";
   const localidadCooperativa = producto.cooperativaLocalidad ?? cooperativaSemilla?.localidad;
+  const metadatoCooperativa = localidadCooperativa ? `${nombreCooperativa} · ${localidadCooperativa}` : nombreCooperativa;
   const agregado = useAppSelector((state) => state.carrito.mensajeProductoId === producto.id);
   
   const cantidadEnCarrito = useAppSelector((state) => {
@@ -31,8 +32,14 @@ export function TarjetaProducto({ producto }: { producto: Producto }) {
       )}
       <div className={estilos.detalle}>
         <h2 title={producto.nombre}>{producto.nombre}</h2>
-        <p className={estilos.cooperativa}>{nombreCooperativa}</p>
-        {localidadCooperativa && <p className={estilos.cooperativa}>{localidadCooperativa}</p>}
+        <p className={estilos.cooperativa}>{metadatoCooperativa}</p>
+        <div className={estilos.descripcionEspacio}>
+          {producto.descripcion?.trim() && (
+            <p className={estilos.descripcion} title={producto.descripcion}>
+              {producto.descripcion}
+            </p>
+          )}
+        </div>
         <p className={estilos.precio}>{formatoPrecio.format(producto.precio)}</p>
         <p className={sinStock ? estilos.sinStock : estilos.stock}>
           {sinStock ? "Sin stock" : `Disponible: ${stockDisponible}`}

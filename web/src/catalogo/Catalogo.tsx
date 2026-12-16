@@ -51,13 +51,12 @@ export function Catalogo() {
   return (
     <section className={estilos.marco} aria-labelledby="titulo-catalogo">
       <header className={estilos.encabezado}>
-        <div><p className={estilos.origen}>Quebrada y Puna · cooperativas productoras</p><h1 id="titulo-catalogo">Productos de la feria</h1></div>
-        <p className={estilos.bajada}>Elegí lo que necesitás y mirá quién lo hizo.</p>
+        <div><p className={estilos.origen}>"Lo nuestro, producido en comunidad"</p><h1 id="titulo-catalogo">Productos de la feria</h1></div>
       </header>
       <div className={estilos.controles}>
         <label>Cooperativa<select value={cooperativa} onChange={(evento) => setCooperativa(evento.target.value)}><option value="todas">Todas las cooperativas</option>{COOPERATIVAS_SEMILLA.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label>
         <label>Ordenar por<select value={orden} onChange={(evento) => setOrden(evento.target.value)}><option value="nombre">Nombre</option><option value="precio">Precio, menor a mayor</option><option value="cercania" disabled={!puedeOrdenarPorCercania}>Cercanía</option></select></label>
-        {!puedeOrdenarPorCercania && <p className={estilos.cercania}>Iniciá sesión con un comprador que tenga localidad para ordenar por cercanía.</p>}
+        {!puedeOrdenarPorCercania}
       </div>
       {estado === "loading" && <p role="status">Cargando catálogo…</p>}
       {estado === "failed" && <p role="alert">{error ?? "No se pudo cargar el catálogo."}</p>}
