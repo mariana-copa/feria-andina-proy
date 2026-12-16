@@ -3,8 +3,10 @@ import { cerrarSesion, iniciarSesion } from "../store/authSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import estilos from "./Login.module.css";
 
+type LoginProps = { onCerrar?: () => void };
+
 // Permite iniciar sesión o muestra los datos de la sesión activa.
-export function Login() {
+export function Login({ onCerrar }: LoginProps = {}) {
   const dispatch = useAppDispatch();
   const { usuario, estado, error } = useAppSelector((state) => state.auth);
   const [email, setEmail] = useState("");
@@ -33,7 +35,10 @@ export function Login() {
 
   return (
     <section className={estilos.contenedor} aria-label="Iniciar sesión">
-      <h1>Iniciar sesión</h1>
+      <header className={estilos.encabezado}>
+        <h1 id="titulo-dialogo-login">Iniciar sesión</h1>
+        {onCerrar && <button className={estilos.cerrar} type="button" onClick={onCerrar}>Cerrar</button>}
+      </header>
       <form className={estilos.formulario} onSubmit={enviarFormulario} noValidate>
         <label htmlFor="login-email">Correo electrónico</label>
         <input

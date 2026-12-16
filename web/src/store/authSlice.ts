@@ -5,6 +5,7 @@ export type RolUsuario = "comprador" | "cooperativa";
 export interface UsuarioAutenticado {
   id: string;
   email: string;
+  nombre?: string;
   rol: RolUsuario;
   cooperativaId: string | null;
   localidad?: string | null;

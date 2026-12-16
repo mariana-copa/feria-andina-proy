@@ -1,0 +1,62 @@
+.aplicacion {
+  --papel: #f2efe7;
+  --carbon: #292820;
+  --cochinilla: #9b3d2f;
+  --anil: #34566b;
+  min-height: 100vh;
+  color: var(--carbon);
+  background-image: linear-gradient(rgba(247, 244, 238, 0.50), rgba(247, 244, 238, 0.60)), url('/imagenes/fondo.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #b8b09f;
+  background: transparent;
+}
+
+.marca { margin: 0; color: var(--negro); font: 600 clamp(2rem, 5vw, 3.5rem)/1.05 Georgia, 'Times New Roman', serif; }
+.acciones { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; }
+.acciones p, .encabezado > p { margin: 0; }
+.encabezado button {
+  min-height: 2.7rem;
+  padding: .55rem .9rem;
+  border: 0;
+  border-radius: .3rem;
+  background: var(--cochinilla);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.encabezado button:focus-visible, .cerrarDialogo:focus-visible { outline: 3px solid var(--anil); outline-offset: 3px; }
+.botonCarrito { display: inline-flex; align-items: center; gap: .4rem; }
+.iconoCarrito { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.fondoCarrito { position: fixed; inset: 0; z-index: 39; width: 100%; height: 100%; padding: 0; border: 0; background: rgb(41 40 32 / 55%); cursor: pointer; }
+.panelCarrito { position: fixed; top: 0; right: 0; z-index: 40; box-sizing: border-box; width: min(440px, 92vw); height: 100vh; overflow-y: auto; padding: 1.25rem; background: #f2efe7; color: #292820; box-shadow: -0.75rem 0 2rem rgb(41 40 32 / 18%); }
+.encabezadoCarrito { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #b8b09f; }
+.tituloCarrito { color: #34566b; font: 600 1.5rem Georgia, "Times New Roman", serif; }
+.panelCarrito .encabezadoCarrito button { flex: 0 0 auto; min-height: 2.7rem; padding: .55rem .9rem; border: 0; border-radius: .3rem; background: #9b3d2f; color: #fff; font: inherit; cursor: pointer; }
+.panelCarrito .encabezadoCarrito button:focus-visible { outline: 3px solid #34566b; outline-offset: 3px; }
+.panelCarrito > section { margin: 1rem 0 0; padding: 1rem 0; border-top: 0; background: transparent; }
+.panelCarrito > section h2 { display: none; }
+.dialogo { box-sizing: border-box; width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.5rem; border: 1px solid #b8b09f; border-radius: .65rem; background: #fffdf8; color: var(--carbon); box-shadow: 0 1rem 3rem rgb(41 40 32 / 22%); }
+.dialogo::backdrop { background: rgb(41 40 32 / 55%); }
+.dialogo section { margin: 0; }
+
+@media (max-width: 36rem) {
+  .encabezado { align-items: flex-start; padding: 1rem; }
+  .acciones { gap: .5rem; }
+}
+
+@media (max-width: 640px) {
+  .panelCarrito { width: 100vw; }
+}
