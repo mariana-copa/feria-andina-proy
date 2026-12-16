@@ -7,6 +7,7 @@ export type EstadoEditablePedido = Exclude<EstadoPedido, "recibido">;
 
 export interface DetallePedidoCooperativa {
   productoId: string;
+  productoNombre?: string;
   cantidad: number;
   precioUnitario: number;
 }

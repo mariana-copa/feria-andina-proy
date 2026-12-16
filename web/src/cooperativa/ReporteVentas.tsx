@@ -53,7 +53,7 @@ export function ReporteVentas() {
 
   return (
     <section className={styles.marco} aria-labelledby="titulo-reporte">
-      <header className={styles.encabezado}><h1 id="titulo-reporte">Reporte de Ventas</h1><p>Un resumen de lo vendido por tu cooperativa.</p></header>
+      <header className={styles.encabezado}><h1 id="titulo-reporte">Reporte de Ventas</h1></header>
       <form className={styles.filtros} onSubmit={(evento) => { evento.preventDefault(); consultar(desde, hasta, desde || hasta ? `${desde || "Inicio"} al ${hasta || "hoy"}` : "Todo el período"); }}>
         <div className={styles.atajos} aria-label="Períodos rápidos">
           {(["Todo", "Hoy", "Últimos 7 días", "Este mes"] as const).map((atajo) => <button key={atajo} type="button" onClick={() => aplicarAtajo(atajo)}>{atajo}</button>)}

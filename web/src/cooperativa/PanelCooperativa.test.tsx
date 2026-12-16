@@ -10,8 +10,8 @@ import catalogoReducer from "../catalogo/catalogoSlice";
 import { Provider } from "react-redux";
 
 const pedido = {
-  id: "pedido-123", estado: "recibido", total: 6400, creadoEn: "2026-12-10T12:00:00.000Z",
-  detalles: [{ productoId: "producto-123", cantidad: 2, precioUnitario: 3200 }],
+  id: "550e8400-e29b-41d4-a716-446655440030", estado: "recibido", total: 6400, creadoEn: "2026-12-10T12:00:00.000Z",
+  detalles: [{ productoId: "producto-123", productoNombre: "Queso de cabra", cantidad: 2, precioUnitario: 3200 }],
 };
 
 // Crea un store de pruebas con una sesión de cooperativa.
@@ -33,7 +33,8 @@ describe("PanelCooperativa", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderPanel();
     expect(await screen.findByText("Marcar como preparado")).toBeTruthy();
-    expect(screen.getByText("Producto producto · 2 unidades")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Pedido #55440030" })).toBeTruthy();
+    expect(screen.getByText("Queso de cabra · 2 unidades")).toBeTruthy();
     expect(screen.getByText((_contenido, elemento) => elemento?.tagName === "STRONG").textContent).toContain("6.400,00");
     expect(fetchMock).toHaveBeenCalledWith("/api/pedidos", { headers: { Authorization: "Bearer token-prueba" } });
   });
@@ -59,7 +60,7 @@ describe("PanelCooperativa", () => {
     fireEvent.click(await screen.findByText("Marcar como preparado"));
     await waitFor(() => expect(store.getState().cooperativa.pedidos[0]?.estado).toBe("preparado"));
     expect(store.getState().cooperativa.pedidos[0]?.estado).toBe("preparado");
-    expect(fetchMock).toHaveBeenLastCalledWith("/api/pedidos/pedido-123/estado", expect.objectContaining({
+    expect(fetchMock).toHaveBeenLastCalledWith(`/api/pedidos/${pedido.id}/estado`, expect.objectContaining({
       method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer token-prueba" },
       body: JSON.stringify({ estado: "preparado" }),
     }));

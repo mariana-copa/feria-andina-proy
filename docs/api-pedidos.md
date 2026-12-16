@@ -10,8 +10,6 @@
 | `hash_contrasena` | `text` | Sí |
 | `rol` | `text` (`cooperativa` o `comprador`) | Sí |
 | `localidad` | `text` | No (puede ser `null`) |
-| `barrio` | `text` | No |
-| `calle` | `text` | No |
 | `numero_celular` | `text` | No |
 
 `email` es único. `rol` admite únicamente `cooperativa` o `comprador`.
@@ -24,8 +22,7 @@
 | `usuario_id` | `uuid` | Sí |
 | `nombre` | `text` | Sí |
 | `localidad` | `text` | Sí |
-| `barrio` | `text` | Sí |
-| `calle` | `text` | No |
+
 
 `usuario_id` es único y referencia a `usuario`.
 
