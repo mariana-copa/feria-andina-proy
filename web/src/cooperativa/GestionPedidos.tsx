@@ -19,7 +19,7 @@ const etiquetasEstado: Record<EstadoPedido, string> = {
 // Muestra los pedidos recibidos por la cooperativa y permite avanzar su estado.
 export function GestionPedidos() {
   const dispatch = useAppDispatch();
-  const { pedidos, estado, error, pedidoActualizandoId } = useAppSelector((state) => state.cooperativa);
+  const { pedidos, estado, error, pedidoActualizandoId, productos } = useAppSelector((state) => state.cooperativa);
   const [filtro, setFiltro] = useState<"todos" | EstadoPedido>("todos");
 
   useEffect(() => {
@@ -37,7 +37,6 @@ export function GestionPedidos() {
           <p className={styles.origen}>Pedidos de tu cooperativa</p>
           <h1 id="pedidos-titulo">Gestión de pedidos</h1>
         </div>
-        <p className={styles.bajada}>Revisá cada encargo y actualizá su estado.</p>
       </header>
 
       <div className={styles.controles}>
@@ -58,7 +57,7 @@ export function GestionPedidos() {
             <article className={styles.pedido} key={pedido.id}>
               <div className={styles.cabeceraPedido}>
                 <div>
-                  <h2>Pedido {pedido.id}</h2>
+                  <h2>Pedido #{pedido.id.slice(-8).toUpperCase()}</h2>
                   <time dateTime={pedido.creadoEn}>{new Date(pedido.creadoEn).toLocaleString("es-AR")}</time>
                 </div>
                 <span className={`${styles.estado} ${styles[pedido.estado]}`}>{etiquetasEstado[pedido.estado]}</span>
@@ -66,7 +65,7 @@ export function GestionPedidos() {
               <ul className={styles.detalles}>
                 {pedido.detalles.map((detalle, indice) => (
                   <li key={`${pedido.id}-${detalle.productoId}-${indice}`}>
-                    <span>Producto {detalle.productoId.slice(0, 8)} · {detalle.cantidad} unidades</span>
+                    <span>{detalle.productoNombre ?? productos.find((producto) => producto.id === detalle.productoId)?.nombre ?? `Producto ${detalle.productoId.slice(-8).toUpperCase()}`} · {detalle.cantidad} unidades</span>
                     <span>{new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(detalle.precioUnitario)} c/u</span>
                   </li>
                 ))}
