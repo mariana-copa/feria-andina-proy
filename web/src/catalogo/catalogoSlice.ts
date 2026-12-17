@@ -2,14 +2,21 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { PRODUCTOS_SEMILLA } from "./productosSemilla";
 import type { CatalogoState, Producto } from "./types";
 
+export interface FiltroProductos {
+  cooperativaId?: string;
+  pagina?: number;
+}
+
 // Consulta los productos disponibles para una cooperativa.
-export const cargarProductos = createAsyncThunk<Producto[], string | undefined, { rejectValue: string }>(
+export const cargarProductos = createAsyncThunk<Producto[], FiltroProductos | undefined, { rejectValue: string }>(
   "catalogo/cargarProductos",
-  async (cooperativaId, { rejectWithValue }) => {
+  async (filtros, { rejectWithValue }) => {
     try {
-      const url = cooperativaId === undefined
-        ? "/api/productos"
-        : `/api/productos?cooperativaId=${encodeURIComponent(cooperativaId)}`;
+      const parametros = new URLSearchParams();
+      if (filtros?.pagina !== undefined) parametros.set("pagina", String(filtros.pagina));
+      if (filtros?.cooperativaId !== undefined) parametros.set("cooperativaId", filtros.cooperativaId);
+      const query = parametros.toString();
+      const url = query ? `/api/productos?${query}` : "/api/productos";
       const respuesta = await fetch(url);
 
       if (!respuesta.ok) {
@@ -18,9 +25,9 @@ export const cargarProductos = createAsyncThunk<Producto[], string | undefined, 
 
       return (await respuesta.json()) as Producto[];
     } catch {
-      const productosSemilla = cooperativaId === undefined
+      const productosSemilla = filtros?.cooperativaId === undefined
         ? PRODUCTOS_SEMILLA
-        : PRODUCTOS_SEMILLA.filter((producto) => producto.cooperativaId === cooperativaId);
+        : PRODUCTOS_SEMILLA.filter((producto) => producto.cooperativaId === filtros.cooperativaId);
 
       if (productosSemilla.length > 0) {
         return productosSemilla;

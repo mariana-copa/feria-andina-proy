@@ -24,11 +24,15 @@ export function Catalogo() {
   const { productos, estado, error } = useAppSelector((state) => state.catalogo);
   const usuario = useAppSelector((state) => state.auth.usuario);
   const [cooperativa, setCooperativa] = useState("todas");
+  const [pagina, setPagina] = useState(1);
   const [orden, setOrden] = useState("nombre");
 
   useEffect(() => {
-    void dispatch(cargarProductos(undefined));
-  }, [dispatch]);
+    void dispatch(cargarProductos({
+      ...(cooperativa === "todas" ? {} : { cooperativaId: cooperativa }),
+      pagina,
+    }));
+  }, [dispatch, cooperativa, pagina]);
 
   const productosVisibles = useMemo(() => {
     const filtrados = productos.filter((producto) => cooperativa === "todas" || producto.cooperativaId === cooperativa);
@@ -54,7 +58,7 @@ export function Catalogo() {
         <div><p className={estilos.origen}>"Lo nuestro, producido en comunidad"</p><h1 id="titulo-catalogo">Productos de la feria</h1></div>
       </header>
       <div className={estilos.controles}>
-        <label>Cooperativa<select value={cooperativa} onChange={(evento) => setCooperativa(evento.target.value)}><option value="todas">Todas las cooperativas</option>{COOPERATIVAS_SEMILLA.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label>
+        <label>Cooperativa<select value={cooperativa} onChange={(evento) => { setCooperativa(evento.target.value); setPagina(1); }}><option value="todas">Todas las cooperativas</option>{COOPERATIVAS_SEMILLA.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label>
         <label>Ordenar por<select value={orden} onChange={(evento) => setOrden(evento.target.value)}><option value="nombre">Nombre</option><option value="precio">Precio, menor a mayor</option><option value="cercania" disabled={!puedeOrdenarPorCercania}>Cercanía</option></select></label>
         {!puedeOrdenarPorCercania}
       </div>
@@ -62,6 +66,11 @@ export function Catalogo() {
       {estado === "failed" && <p role="alert">{error ?? "No se pudo cargar el catálogo."}</p>}
       {productosVisibles.length === 0 && estado !== "loading" && <p className={estilos.vacio}>Todavía no hay productos para mostrar.</p>}
       <div className={estilos.catalogo}>{productosVisibles.map((producto) => <TarjetaProducto key={producto.id} producto={producto} />)}</div>
+      <nav className={estilos.paginacion} aria-label="Paginación de productos">
+        <button type="button" onClick={() => setPagina((paginaActual) => paginaActual - 1)} disabled={pagina === 1 || estado === "loading"}>Anterior</button>
+        <span>Página {pagina}</span>
+        <button type="button" onClick={() => setPagina((paginaActual) => paginaActual + 1)} disabled={productos.length < 20 || estado === "loading"}>Siguiente</button>
+      </nav>
     </section>
   );
   

@@ -13,5 +13,8 @@
 .controles select:focus-visible { outline: 3px solid #34566b; outline-offset: 2px; }
 .cercania { margin: 0 0 .5rem; color: #514e43; font-size: .9rem; }
 .catalogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; align-items: stretch; }
+.paginacion { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem 0 .5rem; }
+.paginacion button { min-height: 2.7rem; padding: .4rem .8rem; background: #fffdf8; color: var(--carbon); border: 1px solid #716c60; font: inherit; cursor: pointer; }
+.paginacion button:disabled { opacity: .55; cursor: not-allowed; }
 .vacio { padding: 2rem 0; }
 @media (max-width: 36rem) { .marco { padding: 1rem; } .encabezado { display: block; } .controles { display: grid; } }
