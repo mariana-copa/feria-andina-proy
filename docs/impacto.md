@@ -4,5 +4,5 @@
 | Calidad de software (Tests + Refactor + Code review + Seguridad) | 6,5 h | 2 h 00 min (20:00 a 23:16, menos 1 h 16 min de descansos) | 3 hallazgos a validar (2 casos borde tachados, 1 comentario incorrecto por falta de contexto) + 1 vulnerabilidad real (dev-secret) | 2 correcciones (1 fix de seguridad + 1 comentario en español faltante) | Sí, ahorró 4,5 h y la mayor parte fue revisión, no rehacer código |
 | Backend de reportes | 3,5 h | 47 min | 0 en reportes. Nota: error de CI era de la web, no de la API | 0 | Sí, ahorró casi 3 h sin errores en reportes |
 | Migrar tests a base en la nube | 4 h | 2 h | 0 errores de conexión. 6 ajustes que aparecieron al pasar a base real (desacoplar cooperativaId, carga inicial, imágenes, localidad, cercanía, normalización) | 0 | Sí, ahorró 2 h y conectó bien la base |
-
+| Frontend ABM de productos + Reporte de ventas | 4 h | 2 h 02 min | 8 (6 fallas en GestionProductos.test.tsx por validación nativa que bloqueaba onSubmit + 1 por contrato { productos: [...] } vs Producto[] directo + 1 por botones con distinto tamaño en el reporte) | 3 (1 por tests con noValidate + PATCH + 1 por contrato del array + 1 por igualar botones) | Sí, ahorró casi 2 h |
 
